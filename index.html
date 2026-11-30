@@ -290,7 +290,7 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .message-action:active{transform:scale(.94)}
 .message-action:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 
-/* 반응 표시: 말풍선 아래에 살짝 겹치게 */
+/* 반응 표시 */
 .reaction-summary{
   position:absolute;
   top:calc(100% - 11px);
@@ -311,7 +311,11 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   right:0;
   left:auto
 }
+
+/* 반응 버튼 */
 .reaction-chip{
+  position:relative;
+  z-index:6;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -343,7 +347,46 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   color:#c5c9d3
 }
 
-/* 반응창과 더보기 메뉴: 화면 기준으로 버튼 위쪽에 배치 */
+/* 반응한 사람 툴팁 */
+.reaction-chip::after{
+  content:attr(data-tooltip);
+  position:absolute;
+  bottom:calc(100% + 10px);
+  left:50%;
+  transform:translate(-50%,6px);
+  width:max-content;
+  max-width:min(260px,calc(100vw - 40px));
+  padding:9px 13px;
+  background:rgba(43,46,57,.88);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;
+  color:#f3f4f8;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.5;
+  white-space:normal;
+  text-align:center;
+  overflow-wrap:anywhere;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  z-index:100;
+  box-shadow:0 6px 22px rgba(0,0,0,.3);
+  transition:
+    opacity .22s ease,
+    transform .22s cubic-bezier(.2,.8,.2,1),
+    visibility .22s ease
+}
+.reaction-chip:hover::after,
+.reaction-chip:focus-visible::after{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0)
+}
+
+/* 반응창과 더보기 메뉴 */
 .emoji-picker,.more-menu{
   position:fixed;
   top:0;
@@ -441,7 +484,9 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 @media(prefers-reduced-motion:reduce){
   .message-enter,.modal-box{animation:none}
   #messages{scroll-behavior:auto}
-  .message-actions,.message-action{transition:none}
+  .message-actions,.message-action,.reaction-chip,.reaction-chip::after{
+    transition:none
+  }
 }
 @media(max-width:480px){
   main{padding:14px 10px}
@@ -649,12 +694,7 @@ function closeFloatingMenus(){
   });
 }
 
-/*
-  팝업 위치 계산:
-  - 버튼 위쪽에 배치
-  - 화면 좌우 경계를 넘지 않도록 보정
-  - 팝업은 body에 추가되므로 채팅 영역의 overflow에 잘리지 않음
-*/
+/* 팝업 위치 계산 */
 function positionFloatingMenu(menu,actions,alignRight=false){
   const rect = actions.getBoundingClientRect();
   const menuRect = menu.getBoundingClientRect();
@@ -672,8 +712,6 @@ function positionFloatingMenu(menu,actions,alignRight=false){
   );
 
   let top = rect.top - menuRect.height - gap;
-
-  /* 화면 위쪽 공간이 부족하면 화면 안쪽까지 올려서 표시 */
   top = Math.max(margin,top);
 
   menu.style.left = left + "px";
@@ -1009,7 +1047,7 @@ async function toggleReaction(messageId,emoji){
   }
 }
 
-/* 반응 선택창: 버튼 위쪽에 표시 */
+/* 반응 선택창 */
 function createEmojiPicker(messageId,actions){
   closeFloatingMenus();
 
@@ -1036,7 +1074,7 @@ function createEmojiPicker(messageId,actions){
   positionFloatingMenu(picker,actions,false);
 }
 
-/* 더보기 메뉴: 버튼 위쪽에 표시 */
+/* 더보기 메뉴 */
 function createMoreMenu(messageId,data,actions){
   closeFloatingMenus();
 
@@ -1073,43 +1111,87 @@ function listenToReactions(messageId,summary){
     db,"messages",messageId,"reactions"
   );
 
-  const unsubscribe = onSnapshot(reactionCollection,snapshot=>{
+  let renderSequence = 0;
+
+  const unsubscribe = onSnapshot(reactionCollection,async snapshot=>{
     if(!summary.isConnected) return;
 
-    const counts = new Map();
+    const thisRender = ++renderSequence;
+
+    const reactionData = new Map();
     let myEmoji = null;
 
     snapshot.forEach(reactionDoc=>{
       const data = reactionDoc.data();
+
       if(!REACTIONS.includes(data.emoji)) return;
 
-      counts.set(data.emoji,(counts.get(data.emoji) || 0) + 1);
+      if(!reactionData.has(data.emoji)){
+        reactionData.set(data.emoji,{
+          count:0,
+          uids:[]
+        });
+      }
+
+      const item = reactionData.get(data.emoji);
+
+      item.count++;
+      item.uids.push(data.uid);
 
       if(data.uid === currentUser?.uid){
         myEmoji = data.emoji;
       }
     });
 
+    /* 반응한 사람들의 닉네임 불러오기 */
+    const nicknameData = new Map();
+
+    await Promise.all(
+      [...reactionData.entries()].map(async ([emoji,item])=>{
+        const nicknames = await Promise.all(
+          item.uids.map(uid=>getNickname(uid))
+        );
+
+        nicknameData.set(emoji,nicknames);
+      })
+    );
+
+    /* 오래된 비동기 결과가 최신 결과를 덮어쓰지 않도록 확인 */
+    if(
+      !summary.isConnected ||
+      thisRender !== renderSequence
+    ) return;
+
     summary.replaceChildren();
 
     REACTIONS.forEach(emoji=>{
-      const count = counts.get(emoji) || 0;
-      if(count === 0) return;
+      const item = reactionData.get(emoji);
+
+      if(!item || item.count === 0) return;
 
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = "reaction-chip";
-      if(myEmoji === emoji) chip.classList.add("selected");
+
+      if(myEmoji === emoji){
+        chip.classList.add("selected");
+      }
 
       const emojiText = document.createElement("span");
       emojiText.textContent = emoji;
 
       const countText = document.createElement("span");
       countText.className = "reaction-count";
-      countText.textContent = String(count);
+      countText.textContent = String(item.count);
 
       chip.append(emojiText,countText);
-      chip.title = myEmoji === emoji ? "내 반응 취소" : "이 반응 선택";
+
+      /* 이모지: 닉네임 형식으로 툴팁 생성 */
+      const nicknames = nicknameData.get(emoji) || [];
+      const tooltipText = emoji + ": " + nicknames.join(", ");
+
+      chip.dataset.tooltip = tooltipText;
+      chip.setAttribute("aria-label",tooltipText);
 
       chip.addEventListener("click",()=>{
         toggleReaction(messageId,emoji);
@@ -1117,6 +1199,7 @@ function listenToReactions(messageId,summary){
 
       summary.append(chip);
     });
+
   },error=>{
     console.error("Reaction listener error:",error);
   });
@@ -1171,7 +1254,6 @@ async function createMessage(messageDoc,animate=true){
   const bubbleWrap = document.createElement("div");
   bubbleWrap.className = "message-bubble-wrap";
 
-  /* 메시지 내용 */
   const bubble = document.createElement("div");
   bubble.className = "message-bubble";
 
