@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ko">
 <head>
@@ -207,7 +206,7 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   display:flex;
   flex-direction:column;
   gap:15px;
-  scroll-behavior:smooth;
+  scroll-behavior:auto;
   overscroll-behavior:contain;
   overflow-anchor:none
 }
@@ -853,6 +852,8 @@ let pendingEditId = null;
 let forceScrollNextSnapshot = false;
 let messageResizeObserver = null;
 let pendingNewMessages = 0;
+let isFollowingLatest = true;
+let latestScrollFrame = null;
 
 const nameCache = new Map();
 const renderedMessages = new Map();
@@ -899,6 +900,7 @@ function clearNewMessageNotice(){
 
 $("newMessagesNotice").addEventListener("click",()=>{
   clearNewMessageNotice();
+  isFollowingLatest = true;
   scrollToLatest($("messages"),false);
 });
 
@@ -1612,30 +1614,34 @@ function clearReactionListeners(){
 function scrollToLatest(container,instant=false,stillValid=()=>true){
   if(!container) return;
 
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      if(!stillValid()) return;
+  /*
+    여러 번 요청된 스크롤을 한 프레임에 하나로 합침
+    메시지 등장 애니메이션과 자동 스크롤이 겹치지 않도록
+    자동 이동은 scrollTop으로 즉시 처리
+  */
+  if(latestScrollFrame !== null){
+    cancelAnimationFrame(latestScrollFrame);
+    latestScrollFrame = null;
+  }
 
-      const bottom = Math.max(
-        0,
-        container.scrollHeight - container.clientHeight
-      );
+  latestScrollFrame = requestAnimationFrame(()=>{
+    latestScrollFrame = null;
 
-      if(instant){
-        const previousBehavior = container.style.scrollBehavior;
-        container.style.scrollBehavior = "auto";
-        container.scrollTop = bottom;
+    if(!stillValid()) return;
 
-        requestAnimationFrame(()=>{
-          container.style.scrollBehavior = previousBehavior;
-        });
-      }else{
-        container.scrollTo({
-          top:bottom,
-          behavior:"smooth"
-        });
-      }
-    });
+    const bottom = Math.max(
+      0,
+      container.scrollHeight - container.clientHeight
+    );
+
+    if(instant){
+      container.scrollTop = bottom;
+    }else{
+      container.scrollTo({
+        top:bottom,
+        behavior:"smooth"
+      });
+    }
   });
 }
 
@@ -1650,6 +1656,13 @@ function startChat(){
   renderedMessages.clear();
   clearNewMessageNotice();
 
+  isFollowingLatest = true;
+
+  if(latestScrollFrame !== null){
+    cancelAnimationFrame(latestScrollFrame);
+    latestScrollFrame = null;
+  }
+
   if(messageResizeObserver){
     messageResizeObserver.disconnect();
     messageResizeObserver = null;
@@ -1659,17 +1672,12 @@ function startChat(){
   container.replaceChildren();
 
   /*
-    반응이 추가되거나 메시지 높이가 바뀌어도
-    사용자가 아래쪽을 보고 있었다면 최신 메시지를 계속 표시
+    반응 등으로 메시지 높이가 바뀌었을 때도
+    사용자가 최신 메시지를 보고 있었다면 맨 아래를 유지
   */
   if(typeof ResizeObserver !== "undefined"){
     messageResizeObserver = new ResizeObserver(()=>{
-      const distanceFromBottom =
-        container.scrollHeight -
-        container.scrollTop -
-        container.clientHeight;
-
-      if(distanceFromBottom < BOTTOM_SCROLL_THRESHOLD){
+      if(isFollowingLatest){
         scrollToLatest(container,true);
       }
     });
@@ -1697,7 +1705,8 @@ function startChat(){
 
     const wasNearBottom =
       firstSnapshot ||
-      distanceFromBottom < BOTTOM_SCROLL_THRESHOLD;
+      isFollowingLatest ||
+      distanceFromBottom <= BOTTOM_SCROLL_THRESHOLD;
 
     const shouldForceScroll = forceScrollNextSnapshot;
 
@@ -1731,29 +1740,26 @@ function startChat(){
             )
           );
         }
-
-        /* 5분 이상 지났다면 AM/PM 시간 구분선 표시 */
-        if(
-          previousMessageDate &&
-          messageDate.getTime() - previousMessageDate.getTime()
-            >= MESSAGE_GROUP_INTERVAL
-        ){
-          fragment.append(
-            createChatDivider(
-              formatChatTime(messageDate),
-              "chat-time-divider"
-            )
-          );
-        }
       }
 
-      /* 같은 사람이 5분 이내에 연속으로 보낸 메시지인지 확인 */
+      /*
+        표시되는 시간이 바뀌면 메시지 묶음을 끊음
+        시간 구분선은 표시하지 않음
+      */
+      const sameDisplayedTime = Boolean(
+        previousMessageDate &&
+        messageDate &&
+        formatChatTime(previousMessageDate) === formatChatTime(messageDate)
+      );
+
+      /* 같은 사람이 같은 날짜, 같은 표시 시간에 연속으로 보낸 메시지인지 확인 */
       const grouped = Boolean(
         previousMessageData &&
         previousMessageDate &&
         messageDate &&
         previousMessageData.uid === data.uid &&
         getDateKey(previousMessageDate) === getDateKey(messageDate) &&
+        sameDisplayedTime &&
         messageDate.getTime() - previousMessageDate.getTime()
           < MESSAGE_GROUP_INTERVAL
       );
@@ -1829,8 +1835,9 @@ function startChat(){
       아래쪽을 보고 있었다면: 마지막 메시지를 표시
       위쪽의 이전 메시지를 읽고 있다면: 위치 유지 및 새 메시지 알림
     */
-    if(firstSnapshot){
+    if(firstSnapshot || shouldForceScroll || wasNearBottom){
       clearNewMessageNotice();
+      isFollowingLatest = true;
 
       scrollToLatest(
         container,
@@ -1838,26 +1845,9 @@ function startChat(){
         ()=>thisRender === renderVersion
       );
 
-    }else if(shouldForceScroll){
-      clearNewMessageNotice();
-
-      scrollToLatest(
-        container,
-        false,
-        ()=>thisRender === renderVersion
-      );
-
-    }else if(wasNearBottom){
-      clearNewMessageNotice();
-
-      scrollToLatest(
-        container,
-        false,
-        ()=>thisRender === renderVersion
-      );
-
     }else{
       container.scrollTop = previousScrollTop;
+      isFollowingLatest = false;
 
       if(newIncomingCount > 0){
         pendingNewMessages += newIncomingCount;
@@ -1944,8 +1934,12 @@ $("messages").addEventListener("scroll",()=>{
     container.scrollTop -
     container.clientHeight;
 
+  /* 현재 사용자가 최신 메시지를 따라가고 있는지 기록 */
+  isFollowingLatest =
+    distanceFromBottom <= BOTTOM_SCROLL_THRESHOLD;
+
   /* 사용자가 직접 최신 메시지까지 내려오면 알림 제거 */
-  if(distanceFromBottom < BOTTOM_SCROLL_THRESHOLD){
+  if(isFollowingLatest){
     clearNewMessageNotice();
   }
 },{passive:true});
@@ -1985,6 +1979,11 @@ onAuthStateChanged(auth,async user=>{
       messageResizeObserver = null;
     }
 
+    if(latestScrollFrame !== null){
+      cancelAnimationFrame(latestScrollFrame);
+      latestScrollFrame = null;
+    }
+
     clearReactionListeners();
     renderedMessages.clear();
     nameCache.clear();
@@ -1995,6 +1994,7 @@ onAuthStateChanged(auth,async user=>{
     clearNewMessageNotice();
 
     forceScrollNextSnapshot = false;
+    isFollowingLatest = true;
 
     $("messages").replaceChildren();
     $("chatScreen").style.display = "none";
