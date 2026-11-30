@@ -613,13 +613,22 @@ button{font-family:inherit}
       로그아웃
     </button>
 
-  </div>
-
   <div id="messages" aria-live="polite">
-    <p class="sub">메시지를 불러오는 중...</p>
+  <p class="sub">메시지를 불러오는 중...</p>
+</div>
+
+<div id="replyPreview" class="reply-preview" style="display:none">
+  <div class="reply-preview-content">
+    <div class="reply-preview-title">답장 대상</div>
+    <div id="replyPreviewText" class="reply-preview-text"></div>
   </div>
 
-  <form id="chatForm">
+  <button type="button" id="cancelReply" class="reply-cancel">
+    ×
+  </button>
+</div>
+
+<form id="chatForm">
 
     <input id="chatInput" maxlength="500"
       placeholder="메시지를 입력하세요." required>
