@@ -133,6 +133,7 @@ body{
 
   <textarea
     class="memo-editor"
+    id="memoEditor"
     placeholder="여기에 글을 작성하세요."
     spellcheck="false"
   ></textarea>
@@ -145,13 +146,13 @@ body{
   let opened = false;
 
   const isSix = e => e.key === "1" || e.code === "Numpad1";
-  const isNine = e => e.key === "5" || e.code === "Numpad5";'
+  const isNine = e => e.key === "5" || e.code === "Numpad5";
 
   const memoEditor = document.getElementById("memoEditor");
 
 memoEditor.addEventListener("keydown", event => {
   if (event.key === "Enter") {
-    if (memoEditor.value.trim().toLowerCase() === "prime 시윤") {
+    if (memoEditor.value.trim() === "prime 시윤") {
       event.preventDefault();
 
       const tab = window.open("about:blank", "_blank");
