@@ -297,13 +297,7 @@ input:focus{border-color:#aeb5c5}
   margin-top:18px
 }
 
-/* 로그인 화면 */
-
-#authScreen{
-  margin:auto
-}
-
-/* 채팅 화면 */
+#authScreen{margin:auto}
 
 #chatScreen{
   display:none;
@@ -355,7 +349,7 @@ input:focus{border-color:#aeb5c5}
 .message-row{
   display:flex;
   align-items:flex-end;
-  gap:8px;
+  gap:7px;
   width:100%
 }
 
@@ -382,6 +376,7 @@ input:focus{border-color:#aeb5c5}
   display:flex;
   flex-direction:column;
   max-width:min(76%,520px);
+  min-width:0;
   gap:5px
 }
 
@@ -425,8 +420,7 @@ input:focus{border-color:#aeb5c5}
   border:1px solid #343842
 }
 
-/* 답장 미리보기
-   공간을 항상 유지해 입력창이 움직이지 않도록 함 */
+/* 답장 미리보기 */
 
 .reply-preview{
   display:flex;
@@ -496,26 +490,72 @@ input:focus{border-color:#aeb5c5}
   white-space:nowrap
 }
 
-/* 메시지 버튼 */
+/* 메시지 옆 아이콘 버튼 */
 
 .message-actions{
   display:flex;
-  gap:12px;
-  padding:0 5px;
-  margin-top:3px
+  flex-shrink:0;
+  align-items:center;
+  gap:5px;
+  margin-bottom:3px;
+  opacity:0;
+  transform:translateY(3px);
+  transition:opacity .18s ease,transform .18s ease
+}
+
+/* 마우스를 올리거나 키보드 포커스 시 표시 */
+
+.message-row:hover .message-actions,
+.message-row:focus-within .message-actions{
+  opacity:1;
+  transform:translateY(0)
 }
 
 .message-action{
-  border:0;
-  background:transparent;
-  color:#858b98;
-  font-size:11px;
-  padding:3px 0;
-  cursor:pointer
+  width:31px;
+  height:31px;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #353945;
+  border-radius:50%;
+  background:#20232b;
+  color:#aeb5c5;
+  cursor:pointer;
+  transition:
+    background .18s ease,
+    color .18s ease,
+    border-color .18s ease,
+    transform .18s ease
 }
 
-.message-action:hover{color:#c4b5fd}
-.message-action.delete:hover{color:#f28b8b}
+.message-action svg{
+  width:15px;
+  height:15px;
+  display:block;
+  pointer-events:none
+}
+
+.message-action:hover{
+  background:#343044;
+  color:#c4b5fd;
+  border-color:#7254df;
+  transform:scale(1.08)
+}
+
+.message-action.delete:hover{
+  background:#3a2429;
+  color:#ff929c;
+  border-color:#a84e5a
+}
+
+.message-action:active{transform:scale(.94)}
+
+.message-action:focus-visible{
+  outline:2px solid #a78bfa;
+  outline-offset:2px
+}
 
 /* 메시지 등장 애니메이션 */
 
@@ -648,6 +688,8 @@ input:focus{border-color:#aeb5c5}
   .message-enter{animation:none}
   .modal-box{animation:none}
   #messages{scroll-behavior:auto}
+  .message-actions,
+  .message-action{transition:none}
 }
 
 /* 작은 화면 */
@@ -658,6 +700,18 @@ input:focus{border-color:#aeb5c5}
   #messages{padding:14px 10px}
   .message-content{max-width:82%}
   .chat-head{margin-bottom:10px}
+
+  /* 모바일에서는 아이콘을 항상 표시 */
+  .message-actions{
+    opacity:1;
+    transform:none;
+    gap:4px
+  }
+
+  .message-action{
+    width:30px;
+    height:30px
+  }
 }
 
 /* 화면 높이가 낮은 노트북 */
@@ -771,7 +825,6 @@ input:focus{border-color:#aeb5c5}
     <p class="sub">메시지를 불러오는 중...</p>
   </div>
 
-  <!-- 답장 미리보기: 공간을 항상 유지 -->
   <div id="replyPreview" class="reply-preview"
        style="visibility:hidden">
 
@@ -910,6 +963,8 @@ function usernameEmail(username){
 function openDeleteModal(messageId){
   pendingDeleteId = messageId;
   $("deleteModal").style.display = "flex";
+  $("confirmDelete").disabled = false;
+  $("confirmDelete").textContent = "삭제";
 }
 
 function closeDeleteModal(){
@@ -918,6 +973,19 @@ function closeDeleteModal(){
 }
 
 $("cancelDelete").addEventListener("click",closeDeleteModal);
+
+$("deleteModal").addEventListener("click",event=>{
+  if(event.target === $("deleteModal")){
+    closeDeleteModal();
+  }
+});
+
+window.addEventListener("keydown",event=>{
+  if(event.key === "Escape" &&
+     $("deleteModal").style.display === "flex"){
+    closeDeleteModal();
+  }
+});
 
 $("confirmDelete").addEventListener("click",async()=>{
 
@@ -930,6 +998,7 @@ $("confirmDelete").addEventListener("click",async()=>{
   const button = $("confirmDelete");
 
   button.disabled = true;
+  button.textContent = "삭제 중...";
 
   try{
 
@@ -943,11 +1012,13 @@ $("confirmDelete").addEventListener("click",async()=>{
 
   }catch(error){
 
+    closeDeleteModal();
     showNotice(readableError(error),"chatNotice");
 
   }finally{
 
     button.disabled = false;
+    button.textContent = "삭제";
 
   }
 
@@ -1223,6 +1294,75 @@ function selectReply(messageId,data,nickname){
 
 }
 
+/* SVG 아이콘 버튼 생성 */
+
+function createIconButton(type,label){
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "message-action";
+  button.setAttribute("aria-label",label);
+  button.title = label;
+
+  const svg = document.createElementNS(
+    "http://www.w3.org/2000/svg","svg"
+  );
+
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("fill","none");
+  svg.setAttribute("stroke","currentColor");
+  svg.setAttribute("stroke-width","1.8");
+  svg.setAttribute("stroke-linecap","round");
+  svg.setAttribute("stroke-linejoin","round");
+  svg.setAttribute("aria-hidden","true");
+
+  if(type === "reply"){
+
+    const path = document.createElementNS(
+      "http://www.w3.org/2000/svg","path"
+    );
+
+    path.setAttribute(
+      "d",
+      "M9 10 4 15l5 5 M4 15h10a6 6 0 0 0 6-6V5"
+    );
+
+    svg.append(path);
+
+  }else if(type === "delete"){
+
+    const path1 = document.createElementNS(
+      "http://www.w3.org/2000/svg","path"
+    );
+
+    path1.setAttribute("d","M3 6h18");
+
+    const path2 = document.createElementNS(
+      "http://www.w3.org/2000/svg","path"
+    );
+
+    path2.setAttribute(
+      "d",
+      "M8 6V4h8v2m3 0-1 14H6L5 6"
+    );
+
+    const path3 = document.createElementNS(
+      "http://www.w3.org/2000/svg","path"
+    );
+
+    path3.setAttribute("d","M10 11v5m4-5v5");
+
+    svg.append(path1,path2,path3);
+
+  }
+
+  button.append(svg);
+
+  return button;
+
+}
+
 /* 메시지 말풍선 생성 */
 
 async function createMessage(messageDoc,animate=true){
@@ -1295,18 +1435,14 @@ async function createMessage(messageDoc,animate=true){
 
   content.append(bubble);
 
-  /* 답장 및 삭제 버튼 */
-
-  const actions = document.createElement("div");
-  actions.className = "message-actions";
+  /* 말풍선 옆 아이콘 버튼 */
 
   if(!isDeleted){
 
-    const replyButton = document.createElement("button");
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
 
-    replyButton.type = "button";
-    replyButton.className = "message-action";
-    replyButton.textContent = "답장";
+    const replyButton = createIconButton("reply","답장");
 
     replyButton.addEventListener("click",()=>{
       selectReply(messageDoc.id,data,nickname);
@@ -1316,11 +1452,8 @@ async function createMessage(messageDoc,animate=true){
 
     if(isOwn){
 
-      const deleteButton = document.createElement("button");
-
-      deleteButton.type = "button";
-      deleteButton.className = "message-action delete";
-      deleteButton.textContent = "삭제";
+      const deleteButton = createIconButton("delete","메시지 삭제");
+      deleteButton.classList.add("delete");
 
       deleteButton.addEventListener("click",()=>{
         openDeleteModal(messageDoc.id);
@@ -1330,10 +1463,22 @@ async function createMessage(messageDoc,animate=true){
 
     }
 
-  }
+    /*
+      내 메시지는 아이콘을 말풍선 왼쪽에 배치.
+      다른 사람의 메시지는 아이콘을 말풍선 오른쪽에 배치.
+    */
 
-  content.append(actions);
-  row.append(content);
+    if(isOwn){
+      row.append(actions,content);
+    }else{
+      row.append(content,actions);
+    }
+
+  }else{
+
+    row.append(content);
+
+  }
 
   if(animate){
     row.classList.add("message-enter");
