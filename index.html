@@ -186,13 +186,26 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 
 /* 채팅 영역 */
 #messages{
-  flex:1;min-height:0;height:auto;overflow-y:auto;
-  border:1px solid #292c34;background:#101216;border-radius:16px;
-  padding:18px 14px;display:flex;flex-direction:column;
-  gap:15px;scroll-behavior:smooth;overscroll-behavior:contain
+  flex:1;
+  min-height:0;
+  height:auto;
+  overflow-y:auto;
+  border:1px solid #292c34;
+  background:#101216;
+  border-radius:16px;
+  padding:18px 14px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  scroll-behavior:smooth;
+  overscroll-behavior:contain;
+  overflow-anchor:auto
 }
 .message-row{
-  display:flex;align-items:flex-end;gap:7px;width:100%;
+  display:flex;
+  align-items:flex-end;
+  gap:7px;
+  width:100%;
   position:relative
 }
 .message-row.other{justify-content:flex-start}
@@ -224,8 +237,13 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   align-items:flex-end
 }
 .message-bubble{
-  padding:11px 15px;border-radius:19px;font-size:14px;
-  line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;
+  position:relative;
+  padding:11px 15px;
+  border-radius:19px;
+  font-size:14px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
   max-width:100%
 }
 .message-row.other .message-bubble{
@@ -266,18 +284,39 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .reply-quote-name{color:#a78bfa;font-weight:700;margin-bottom:3px}
 .reply-quote-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 메시지 옆 버튼 */
+/* 메시지 말풍선 기준 버튼 배치 */
 .message-actions{
-  position:relative;
-  display:flex;flex-shrink:0;align-items:center;gap:5px;
-  margin-bottom:3px;opacity:0;transform:translateY(3px);
+  position:absolute;
+  top:50%;
+  display:flex;
+  flex-shrink:0;
+  align-items:center;
+  gap:5px;
+  margin:0;
+  opacity:0;
+  transform:translateY(calc(-50% + 3px));
   transition:opacity .18s ease,transform .18s ease;
-  z-index:5
+  z-index:10
 }
+
+/* 상대방 메시지: 말풍선 오른쪽 */
+.message-row.other .message-actions{
+  left:calc(100% + 8px);
+  right:auto
+}
+
+/* 내 메시지: 말풍선 왼쪽 */
+.message-row.own .message-actions{
+  right:calc(100% + 8px);
+  left:auto
+}
+
 .message-row:hover .message-actions,
 .message-row:focus-within .message-actions{
-  opacity:1;transform:translateY(0)
+  opacity:1;
+  transform:translateY(-50%)
 }
+
 .message-action{
   width:31px;height:31px;padding:0;display:flex;
   align-items:center;justify-content:center;border:1px solid #353945;
@@ -494,10 +533,10 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 @media(max-width:480px){
   main{padding:14px 10px}
   .panel{padding:24px 19px}
-  #messages{padding:14px 10px}
+  #messages{padding:14px 10px 24px}
   .message-content{max-width:82%}
   .chat-head{margin-bottom:10px}
-  .message-actions{opacity:1;transform:none;gap:4px}
+  .message-actions{opacity:1;transform:translateY(-50%);gap:4px}
   .message-action{width:30px;height:30px}
   .emoji-picker{gap:1px;padding:5px}
   .emoji-choice{width:31px;height:32px;font-size:18px}
@@ -1315,17 +1354,18 @@ async function createMessage(messageDoc,animate=true){
       });
 
       actions.append(moreButton,replyButton,reactionButton);
-      row.append(actions,content);
 
     }else{
       actions.append(reactionButton,replyButton);
-      row.append(content,actions);
     }
 
+    /* 버튼을 말풍선 안에 넣어 말풍선 기준으로 위치 지정 */
+    bubble.append(actions);
+
     listenToReactions(messageDoc.id,summary);
-  }else{
-    row.append(content);
   }
+
+  row.append(content);
 
   if(animate) row.classList.add("message-enter");
   return row;
@@ -1339,6 +1379,26 @@ function clearReactionListeners(){
   reactionListeners.clear();
 }
 
+/* 마지막 메시지까지 정확하게 스크롤 */
+function scrollToLatest(container,instant=false){
+  if(!container) return;
+
+  if(instant){
+    const previousBehavior = container.style.scrollBehavior;
+    container.style.scrollBehavior = "auto";
+    container.scrollTop = container.scrollHeight;
+
+    requestAnimationFrame(()=>{
+      container.style.scrollBehavior = previousBehavior;
+    });
+  }else{
+    container.scrollTo({
+      top:container.scrollHeight,
+      behavior:"smooth"
+    });
+  }
+}
+
 /* 전체 채팅 실시간 동기화 */
 function startChat(){
   if(stopMessages){
@@ -1348,7 +1408,9 @@ function startChat(){
 
   clearReactionListeners();
   renderedMessages.clear();
-  $("messages").replaceChildren();
+
+  const container = $("messages");
+  container.replaceChildren();
 
   const messagesQuery = query(
     collection(db,"messages"),
@@ -1361,13 +1423,17 @@ function startChat(){
 
   stopMessages = onSnapshot(messagesQuery,async snapshot=>{
     const thisRender = ++renderVersion;
-    const container = $("messages");
 
-    /* 화면을 다시 그리기 전 스크롤 위치 저장 */
-    const wasNearBottom =
+    /* 다시 그리기 전 스크롤 위치 기록 */
+    const previousScrollTop = container.scrollTop;
+
+    const distanceFromBottom =
       container.scrollHeight -
       container.scrollTop -
-      container.clientHeight < 100;
+      container.clientHeight;
+
+    const wasNearBottom =
+      firstSnapshot || distanceFromBottom < 120;
 
     const docs = snapshot.docs.slice().reverse();
     const oldIds = new Set(renderedMessages.keys());
@@ -1379,6 +1445,7 @@ function startChat(){
 
     for(const messageDoc of docs){
       const isNew = !oldIds.has(messageDoc.id);
+
       if(isNew) hasNew = true;
 
       const element = await createMessage(
@@ -1421,14 +1488,25 @@ function startChat(){
       container.append(empty);
     }
 
-    /* 처음 로딩하거나, 기존에 맨 아래에 있었을 때만 자동 스크롤 */
-    if(firstSnapshot || (hasNew && wasNearBottom)){
+    /*
+      첫 접속: 항상 마지막 메시지로 이동
+      새 메시지 도착: 원래 아래쪽을 보고 있었을 때만 이동
+      그 외: 기존 스크롤 위치 유지
+    */
+    if(firstSnapshot){
       requestAnimationFrame(()=>{
-        container.scrollTo({
-          top:container.scrollHeight,
-          behavior:firstSnapshot ? "auto" : "smooth"
-        });
+        if(thisRender === renderVersion){
+          scrollToLatest(container,true);
+        }
       });
+    }else if(hasNew && wasNearBottom){
+      requestAnimationFrame(()=>{
+        if(thisRender === renderVersion){
+          scrollToLatest(container,false);
+        }
+      });
+    }else{
+      container.scrollTop = previousScrollTop;
     }
 
     firstSnapshot = false;
