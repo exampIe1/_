@@ -214,9 +214,14 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 /* 말풍선과 반응을 묶는 래퍼 */
 .message-bubble-wrap{
   position:relative;
-  display:inline-block;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
   max-width:100%;
   min-width:0
+}
+.message-row.own .message-bubble-wrap{
+  align-items:flex-end
 }
 .message-bubble{
   padding:11px 15px;border-radius:19px;font-size:14px;
@@ -292,24 +297,18 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 
 /* 반응 표시 */
 .reaction-summary{
-  position:absolute;
-  top:calc(100% - 11px);
+  position:relative;
+  top:auto;
+  left:auto;
+  right:auto;
   display:flex;
   flex-wrap:wrap;
   gap:4px;
-  margin:0;
+  margin-top:3px;
   min-height:0;
   max-width:min(270px,calc(100vw - 75px));
   z-index:4;
-  pointer-events:none
-}
-.message-row.other .reaction-summary{
-  left:0;
-  right:auto
-}
-.message-row.own .reaction-summary{
-  right:0;
-  left:auto
+  pointer-events:auto
 }
 
 /* 반응 버튼 */
@@ -352,10 +351,10 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   content:attr(data-tooltip);
   position:absolute;
   bottom:calc(100% + 10px);
-  left:50%;
-  transform:translate(-50%,6px);
+  left:0;
+  transform:translateY(6px);
   width:max-content;
-  max-width:min(260px,calc(100vw - 40px));
+  max-width:min(240px,calc(100vw - 50px));
   padding:9px 13px;
   background:rgba(43,46,57,.88);
   backdrop-filter:blur(12px);
@@ -367,8 +366,8 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   font-weight:500;
   line-height:1.5;
   white-space:normal;
-  text-align:center;
   overflow-wrap:anywhere;
+  text-align:left;
   opacity:0;
   visibility:hidden;
   pointer-events:none;
@@ -376,14 +375,18 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   box-shadow:0 6px 22px rgba(0,0,0,.3);
   transition:
     opacity .22s ease,
-    transform .22s cubic-bezier(.2,.8,.2,1),
+    transform .22s ease,
     visibility .22s ease
+}
+.message-row.own .reaction-chip::after{
+  left:auto;
+  right:0
 }
 .reaction-chip:hover::after,
 .reaction-chip:focus-visible::after{
   opacity:1;
   visibility:visible;
-  transform:translate(-50%,0)
+  transform:translateY(0)
 }
 
 /* 반응창과 더보기 메뉴 */
@@ -1143,7 +1146,6 @@ function listenToReactions(messageId,summary){
       }
     });
 
-    /* 반응한 사람들의 닉네임 불러오기 */
     const nicknameData = new Map();
 
     await Promise.all(
@@ -1156,7 +1158,6 @@ function listenToReactions(messageId,summary){
       })
     );
 
-    /* 오래된 비동기 결과가 최신 결과를 덮어쓰지 않도록 확인 */
     if(
       !summary.isConnected ||
       thisRender !== renderSequence
@@ -1186,7 +1187,6 @@ function listenToReactions(messageId,summary){
 
       chip.append(emojiText,countText);
 
-      /* 이모지: 닉네임 형식으로 툴팁 생성 */
       const nicknames = nicknameData.get(emoji) || [];
       const tooltipText = emoji + ": " + nicknames.join(", ");
 
@@ -1231,7 +1231,6 @@ async function createMessage(messageDoc,animate=true){
     content.append(name);
   }
 
-  /* 답장 원본 */
   if(data.replyTo && typeof data.replyTo === "object"){
     const quote = document.createElement("div");
     quote.className = "reply-quote";
@@ -1250,7 +1249,6 @@ async function createMessage(messageDoc,animate=true){
     content.append(quote);
   }
 
-  /* 말풍선과 반응을 묶는 래퍼 */
   const bubbleWrap = document.createElement("div");
   bubbleWrap.className = "message-bubble-wrap";
 
@@ -1266,7 +1264,6 @@ async function createMessage(messageDoc,animate=true){
 
   bubbleWrap.append(bubble);
 
-  /* 반응 표시 */
   const summary = document.createElement("div");
   summary.className = "reaction-summary";
 
@@ -1304,7 +1301,6 @@ async function createMessage(messageDoc,animate=true){
     });
 
     if(isOwn){
-      /* 내 메시지: 더보기 → 답장 → 반응 */
       const moreButton = createIconButton("more","더보기");
 
       moreButton.addEventListener("click",event=>{
@@ -1322,7 +1318,6 @@ async function createMessage(messageDoc,animate=true){
       row.append(actions,content);
 
     }else{
-      /* 상대 메시지: 반응 → 답장 */
       actions.append(reactionButton,replyButton);
       row.append(content,actions);
     }
@@ -1367,6 +1362,13 @@ function startChat(){
   stopMessages = onSnapshot(messagesQuery,async snapshot=>{
     const thisRender = ++renderVersion;
     const container = $("messages");
+
+    /* 화면을 다시 그리기 전 스크롤 위치 저장 */
+    const wasNearBottom =
+      container.scrollHeight -
+      container.scrollTop -
+      container.clientHeight < 100;
+
     const docs = snapshot.docs.slice().reverse();
     const oldIds = new Set(renderedMessages.keys());
     const nextMap = new Map();
@@ -1391,7 +1393,6 @@ function startChat(){
 
     if(thisRender !== renderVersion) return;
 
-    /* 선택한 답장 대상 삭제 확인 */
     if(selectedReply){
       const selectedDoc = docs.find(item=>item.id === selectedReply.messageId);
 
@@ -1420,10 +1421,13 @@ function startChat(){
       container.append(empty);
     }
 
-    if(firstSnapshot || hasNew){
-      container.scrollTo({
-        top:container.scrollHeight,
-        behavior:firstSnapshot ? "auto" : "smooth"
+    /* 처음 로딩하거나, 기존에 맨 아래에 있었을 때만 자동 스크롤 */
+    if(firstSnapshot || (hasNew && wasNearBottom)){
+      requestAnimationFrame(()=>{
+        container.scrollTo({
+          top:container.scrollHeight,
+          behavior:firstSnapshot ? "auto" : "smooth"
+        });
       });
     }
 
