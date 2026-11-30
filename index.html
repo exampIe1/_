@@ -199,11 +199,47 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   gap:15px;
   scroll-behavior:smooth;
   overscroll-behavior:contain;
-  overflow-anchor:auto
+  overflow-anchor:none
 }
+
+/* 날짜 및 시간 구분선 */
+.chat-date-divider,
+.chat-time-divider{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  width:100%;
+  flex-shrink:0;
+  color:#858b98;
+  font-size:11px;
+  font-weight:550;
+  letter-spacing:.01em;
+  text-align:center;
+  padding:4px 0
+}
+.chat-date-divider::before,
+.chat-date-divider::after,
+.chat-time-divider::before,
+.chat-time-divider::after{
+  content:"";
+  height:1px;
+  flex:1;
+  background:#30343e
+}
+.chat-date-divider{
+  margin:5px 0 1px;
+  color:#b2b7c3;
+  font-size:11px
+}
+.chat-time-divider{
+  margin:1px 0;
+  color:#858b98
+}
+
 .message-row{
   display:flex;
-  align-items:flex-end;
+  align-items:flex-start;
   gap:7px;
   width:100%;
   position:relative
@@ -213,7 +249,9 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .default-avatar{
   width:32px;height:32px;flex-shrink:0;border-radius:50%;
   background:#e9e9ed;display:flex;align-items:center;
-  justify-content:center;overflow:hidden
+  justify-content:center;overflow:hidden;
+  align-self:flex-start;
+  margin-top:18px
 }
 .default-avatar svg{width:28px;height:28px}
 .message-content{
@@ -229,6 +267,26 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 }
 
 .message-user{font-size:11px;color:#aeb5c5;padding:0 5px}
+
+/* 같은 사람이 연속으로 보낸 메시지 */
+.message-row.grouped{
+  margin-top:-10px
+}
+.message-row.other.grouped{
+  padding-left:39px;
+  gap:0
+}
+.message-row.other.grouped .message-content{
+  max-width:min(calc(76% - 75px),520px)
+}
+.message-row.other.grouped .message-bubble{
+  border-top-left-radius:5px;
+  border-bottom-left-radius:5px
+}
+.message-row.own.grouped .message-bubble{
+  border-top-right-radius:5px;
+  border-bottom-right-radius:5px
+}
 
 /* 말풍선과 반응을 묶는 래퍼 */
 .message-bubble-wrap{
@@ -340,7 +398,7 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .message-action:active{transform:scale(.94)}
 .message-action:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 
-/* 반응 표시 영역: 말풍선에 가깝게 배치하고 툴팁 우선순위 확보 */
+/* 반응 표시 영역 */
 .reaction-summary{
   position:relative;
   top:auto;
@@ -476,10 +534,19 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .more-menu .danger{color:#ff929c}
 
 /* 메시지 등장 애니메이션 */
-.message-enter{animation:messageAppear .32s cubic-bezier(.2,.75,.3,1) both}
+.message-enter{
+  animation:messageAppear .42s cubic-bezier(.16,1,.3,1) both;
+  will-change:transform,opacity
+}
 @keyframes messageAppear{
-  from{opacity:0;transform:translateY(12px) scale(.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
+  from{
+    opacity:0;
+    transform:translate3d(0,9px,0) scale(.985)
+  }
+  to{
+    opacity:1;
+    transform:translate3d(0,0,0) scale(1)
+  }
 }
 
 /* 입력창 */
@@ -544,6 +611,10 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 
   /* 모바일에서도 상대방 메시지 버튼이 잘리지 않도록 공간 확보 */
   .message-row.other .message-content{
+    max-width:calc(82% - 75px)
+  }
+
+  .message-row.other.grouped .message-content{
     max-width:calc(82% - 75px)
   }
 
@@ -722,12 +793,15 @@ let stopMessages = null;
 let selectedReply = null;
 let pendingDeleteId = null;
 let pendingEditId = null;
+let forceScrollNextSnapshot = false;
+let messageResizeObserver = null;
 
 const nameCache = new Map();
 const renderedMessages = new Map();
 const reactionListeners = new Map();
 
 const REACTIONS = ["❤️","😂","😢","👍","🖕","🔥"];
+const MESSAGE_GROUP_INTERVAL = 5 * 60 * 1000;
 
 function showNotice(message,target="notice"){
   const box = $(target);
@@ -739,6 +813,57 @@ function hideNotice(target="notice"){
 }
 function usernameEmail(username){
   return username + "@id.secret-portal-a9f61.firebaseapp.com";
+}
+
+/* 메시지 시간 정보 */
+function getMessageDate(data){
+  const value = data.createdAt;
+
+  if(value && typeof value.toDate === "function"){
+    return value.toDate();
+  }
+
+  if(value instanceof Date){
+    return value;
+  }
+
+  return null;
+}
+
+function getDateKey(date){
+  return [
+    date.getFullYear(),
+    String(date.getMonth()+1).padStart(2,"0"),
+    String(date.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function formatChatDate(date){
+  return new Intl.DateTimeFormat("ko-KR",{
+    year:"numeric",
+    month:"long",
+    day:"numeric",
+    weekday:"long"
+  }).format(date);
+}
+
+function formatChatTime(date){
+  return new Intl.DateTimeFormat("en-US",{
+    hour:"numeric",
+    minute:"2-digit",
+    hour12:true
+  }).format(date);
+}
+
+function createChatDivider(text,type){
+  const divider = document.createElement("div");
+  divider.className = type;
+
+  const label = document.createElement("span");
+  label.textContent = text;
+
+  divider.append(label);
+  return divider;
 }
 
 /* 열린 팝업 닫기 */
@@ -1259,13 +1384,18 @@ function listenToReactions(messageId,summary){
 }
 
 /* 메시지 말풍선 생성 */
-async function createMessage(messageDoc,animate=true){
+async function createMessage(messageDoc,animate=true,grouped=false){
   const data = messageDoc.data();
   const isOwn = data.uid === currentUser?.uid;
   const isDeleted = data.deleted === true;
 
   const row = document.createElement("div");
   row.className = "message-row " + (isOwn ? "own" : "other");
+
+  if(grouped){
+    row.classList.add("grouped");
+  }
+
   row.dataset.messageId = messageDoc.id;
 
   const content = document.createElement("div");
@@ -1273,7 +1403,7 @@ async function createMessage(messageDoc,animate=true){
 
   const nickname = await getNickname(data.uid);
 
-  if(!isOwn){
+  if(!isOwn && !grouped){
     row.append(createDefaultAvatar());
 
     const name = document.createElement("div");
@@ -1392,23 +1522,34 @@ function clearReactionListeners(){
 }
 
 /* 마지막 메시지까지 정확하게 스크롤 */
-function scrollToLatest(container,instant=false){
+function scrollToLatest(container,instant=false,stillValid=()=>true){
   if(!container) return;
 
-  if(instant){
-    const previousBehavior = container.style.scrollBehavior;
-    container.style.scrollBehavior = "auto";
-    container.scrollTop = container.scrollHeight;
-
+  requestAnimationFrame(()=>{
     requestAnimationFrame(()=>{
-      container.style.scrollBehavior = previousBehavior;
+      if(!stillValid()) return;
+
+      const bottom = Math.max(
+        0,
+        container.scrollHeight - container.clientHeight
+      );
+
+      if(instant){
+        const previousBehavior = container.style.scrollBehavior;
+        container.style.scrollBehavior = "auto";
+        container.scrollTop = bottom;
+
+        requestAnimationFrame(()=>{
+          container.style.scrollBehavior = previousBehavior;
+        });
+      }else{
+        container.scrollTo({
+          top:bottom,
+          behavior:"smooth"
+        });
+      }
     });
-  }else{
-    container.scrollTo({
-      top:container.scrollHeight,
-      behavior:"smooth"
-    });
-  }
+  });
 }
 
 /* 전체 채팅 실시간 동기화 */
@@ -1421,8 +1562,30 @@ function startChat(){
   clearReactionListeners();
   renderedMessages.clear();
 
+  if(messageResizeObserver){
+    messageResizeObserver.disconnect();
+    messageResizeObserver = null;
+  }
+
   const container = $("messages");
   container.replaceChildren();
+
+  /*
+    반응이 추가되거나 메시지 높이가 바뀌어도
+    사용자가 아래쪽을 보고 있었다면 최신 메시지를 계속 표시
+  */
+  if(typeof ResizeObserver !== "undefined"){
+    messageResizeObserver = new ResizeObserver(()=>{
+      const distanceFromBottom =
+        container.scrollHeight -
+        container.scrollTop -
+        container.clientHeight;
+
+      if(distanceFromBottom < 180){
+        scrollToLatest(container,true);
+      }
+    });
+  }
 
   const messagesQuery = query(
     collection(db,"messages"),
@@ -1445,29 +1608,81 @@ function startChat(){
       container.clientHeight;
 
     const wasNearBottom =
-      firstSnapshot || distanceFromBottom < 120;
+      firstSnapshot || distanceFromBottom < 180;
+
+    const shouldForceScroll = forceScrollNextSnapshot;
 
     const docs = snapshot.docs.slice().reverse();
     const oldIds = new Set(renderedMessages.keys());
     const nextMap = new Map();
     const fragment = document.createDocumentFragment();
-    let hasNew = false;
+
+    let previousMessageData = null;
+    let previousMessageDate = null;
 
     clearReactionListeners();
 
     for(const messageDoc of docs){
+      const data = messageDoc.data();
+      const messageDate = getMessageDate(data);
+
+      if(messageDate){
+        const currentDateKey = getDateKey(messageDate);
+        const previousDateKey = previousMessageDate
+          ? getDateKey(previousMessageDate)
+          : null;
+
+        /* 첫 메시지 또는 날짜가 바뀌면 날짜 구분선 표시 */
+        if(!previousDateKey || currentDateKey !== previousDateKey){
+          fragment.append(
+            createChatDivider(
+              formatChatDate(messageDate),
+              "chat-date-divider"
+            )
+          );
+        }
+
+        /* 5분 이상 지났다면 AM/PM 시간 구분선 표시 */
+        if(
+          previousMessageDate &&
+          messageDate.getTime() - previousMessageDate.getTime()
+            >= MESSAGE_GROUP_INTERVAL
+        ){
+          fragment.append(
+            createChatDivider(
+              formatChatTime(messageDate),
+              "chat-time-divider"
+            )
+          );
+        }
+      }
+
+      /* 같은 사람이 5분 이내에 연속으로 보낸 메시지인지 확인 */
+      const grouped = Boolean(
+        previousMessageData &&
+        previousMessageDate &&
+        messageDate &&
+        previousMessageData.uid === data.uid &&
+        getDateKey(previousMessageDate) === getDateKey(messageDate) &&
+        messageDate.getTime() - previousMessageDate.getTime()
+          < MESSAGE_GROUP_INTERVAL
+      );
+
       const isNew = !oldIds.has(messageDoc.id);
 
-      if(isNew) hasNew = true;
-
       const element = await createMessage(
-        messageDoc,isNew && !firstSnapshot
+        messageDoc,
+        isNew && !firstSnapshot,
+        grouped
       );
 
       if(thisRender !== renderVersion) return;
 
       nextMap.set(messageDoc.id,element);
       fragment.append(element);
+
+      previousMessageData = data;
+      previousMessageDate = messageDate;
     }
 
     if(thisRender !== renderVersion) return;
@@ -1500,25 +1715,33 @@ function startChat(){
       container.append(empty);
     }
 
+    /* 새로 생성된 메시지들의 크기 변화를 감시 */
+    if(messageResizeObserver){
+      messageResizeObserver.disconnect();
+
+      container.querySelectorAll(".message-row").forEach(row=>{
+        messageResizeObserver.observe(row);
+      });
+    }
+
     /*
       첫 접속: 항상 마지막 메시지로 이동
-      새 메시지 도착: 원래 아래쪽을 보고 있었을 때만 이동
-      그 외: 기존 스크롤 위치 유지
+      내가 메시지를 보낸 경우: 항상 마지막 메시지로 이동
+      아래쪽을 보고 있었다면: 변경 이후에도 마지막 메시지 표시
+      이전 메시지를 읽고 있었다면: 기존 위치 유지
     */
-    if(firstSnapshot){
-      requestAnimationFrame(()=>{
-        if(thisRender === renderVersion){
-          scrollToLatest(container,true);
-        }
-      });
-    }else if(hasNew && wasNearBottom){
-      requestAnimationFrame(()=>{
-        if(thisRender === renderVersion){
-          scrollToLatest(container,false);
-        }
-      });
+    if(firstSnapshot || shouldForceScroll || wasNearBottom){
+      scrollToLatest(
+        container,
+        firstSnapshot || shouldForceScroll,
+        ()=>thisRender === renderVersion
+      );
     }else{
       container.scrollTop = previousScrollTop;
+    }
+
+    if(shouldForceScroll){
+      forceScrollNextSnapshot = false;
     }
 
     firstSnapshot = false;
@@ -1559,6 +1782,9 @@ $("chatForm").addEventListener("submit",async event=>{
       };
     }
 
+    /* 내가 메시지를 보내면 최신 메시지로 이동 */
+    forceScrollNextSnapshot = true;
+
     await addDoc(collection(db,"messages"),messageData);
 
     input.value = "";
@@ -1566,6 +1792,7 @@ $("chatForm").addEventListener("submit",async event=>{
     hideNotice("chatNotice");
 
   }catch(error){
+    forceScrollNextSnapshot = false;
     showNotice(readableError(error),"chatNotice");
   }finally{
     button.disabled = false;
@@ -1614,6 +1841,11 @@ onAuthStateChanged(auth,async user=>{
       stopMessages = null;
     }
 
+    if(messageResizeObserver){
+      messageResizeObserver.disconnect();
+      messageResizeObserver = null;
+    }
+
     clearReactionListeners();
     renderedMessages.clear();
     nameCache.clear();
@@ -1621,6 +1853,8 @@ onAuthStateChanged(auth,async user=>{
     clearReply();
     closeDeleteModal();
     closeEditModal();
+
+    forceScrollNextSnapshot = false;
 
     $("messages").replaceChildren();
     $("chatScreen").style.display = "none";
