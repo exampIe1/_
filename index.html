@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6fb">
   <title>My Homepage</title>
+
   <style>
     :root{
       --ink:#182033;
@@ -127,45 +128,47 @@
 </head>
 
 <body>
-  <header>
-    <div class="brand">MY HOMEPAGE</div>
-    <div class="status">Welcome</div>
-  </header>
 
-  <main>
-    <div class="eyebrow">A PLACE OF YOUR OWN</div>
-    <h1>Make yourself<br>at home.</h1>
+<header>
+  <div class="brand">MY HOMEPAGE</div>
+  <div class="status">Welcome</div>
+</header>
 
-    <p class="intro">
-      나만의 홈페이지에 오신 것을 환영합니다.
-      이 화면은 첫 번째 홈페이지입니다.
-    </p>
+<main>
+  <div class="eyebrow">A PLACE OF YOUR OWN</div>
+  <h1>Make yourself<br>at home.</h1>
 
-    <section class="tiles" aria-label="홈페이지 메뉴">
-      <article class="tile">
-        <div class="tile-number">01</div>
-        <h2>About</h2>
-        <p>이 공간에 대한 소개를 추가할 수 있습니다.</p>
-      </article>
+  <p class="intro">
+    나만의 홈페이지에 오신 것을 환영합니다.
+    이 화면은 첫 번째 홈페이지입니다.
+  </p>
 
-      <article class="tile">
-        <div class="tile-number">02</div>
-        <h2>Updates</h2>
-        <p>새로운 소식이나 공지사항을 표시할 수 있습니다.</p>
-      </article>
+  <section class="tiles" aria-label="홈페이지 메뉴">
+    <article class="tile">
+      <div class="tile-number">01</div>
+      <h2>About</h2>
+      <p>이 공간에 대한 소개를 추가할 수 있습니다.</p>
+    </article>
 
-      <article class="tile">
-        <div class="tile-number">03</div>
-        <h2>Links</h2>
-        <p>자주 사용하는 페이지를 연결할 수 있습니다.</p>
-      </article>
-    </section>
-  </main>
+    <article class="tile">
+      <div class="tile-number">02</div>
+      <h2>Updates</h2>
+      <p>새로운 소식이나 공지사항을 표시할 수 있습니다.</p>
+    </article>
 
-  <footer>© My Homepage</footer>
+    <article class="tile">
+      <div class="tile-number">03</div>
+      <h2>Links</h2>
+      <p>자주 사용하는 페이지를 연결할 수 있습니다.</p>
+    </article>
+  </section>
+</main>
+
+<footer>© My Homepage</footer>
 
 <script>
 (() => {
+
   const pressed = new Set();
   let opened = false;
 
@@ -177,6 +180,7 @@
 
 
   function portalDocument() {
+
     return `<!doctype html>
 <html lang="ko">
 <head>
@@ -186,6 +190,7 @@
 <title>PORTAL</title>
 
 <style>
+
 *{box-sizing:border-box}
 
 body{
@@ -287,9 +292,7 @@ input:focus{
   border-color:#aeb5c5
 }
 
-button{
-  font-family:inherit
-}
+button{font-family:inherit}
 
 .primary{
   width:100%;
@@ -328,9 +331,7 @@ button{
   margin-top:18px
 }
 
-#chatScreen{
-  display:none
-}
+#chatScreen{display:none}
 
 .chat-head{
   display:flex;
@@ -340,9 +341,7 @@ button{
   margin-bottom:20px
 }
 
-.chat-head h1{
-  font-size:25px
-}
+.chat-head h1{font-size:25px}
 
 .small-button{
   border:1px solid #343842;
@@ -353,40 +352,45 @@ button{
   cursor:pointer
 }
 
+/* 채팅 영역 */
+
 #messages{
   height:55vh;
   min-height:300px;
   overflow-y:auto;
   border:1px solid #292c34;
   background:#101216;
-  border-radius:12px;
-  padding:15px
-}
-
-.message{
-  padding:11px 4px;
-  border-bottom:1px solid #24262c;
-  overflow-wrap:anywhere
-}
-
-.message:last-child{
-  border:0
-}
-
-/* 기본 프로필 사진 및 닉네임 */
-
-.message-user{
+  border-radius:16px;
+  padding:18px 14px;
   display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:12px;
-  color:#aeb5c5;
-  margin-bottom:7px
+  flex-direction:column;
+  gap:15px;
+  scroll-behavior:smooth;
+  overscroll-behavior:contain
 }
+
+/* 메시지 한 줄 */
+
+.message-row{
+  display:flex;
+  align-items:flex-end;
+  gap:8px;
+  width:100%
+}
+
+.message-row.other{
+  justify-content:flex-start
+}
+
+.message-row.own{
+  justify-content:flex-end
+}
+
+/* 프로필 사진 */
 
 .default-avatar{
-  width:34px;
-  height:34px;
+  width:32px;
+  height:32px;
   flex-shrink:0;
   border-radius:50%;
   background:#e9e9ed;
@@ -397,36 +401,138 @@ button{
 }
 
 .default-avatar svg{
-  width:29px;
-  height:29px
+  width:28px;
+  height:28px
 }
 
-.message-text{
-  font-size:14px;
-  line-height:1.6;
-  white-space:pre-wrap
+/* 메시지 내용 묶음 */
+
+.message-content{
+  display:flex;
+  flex-direction:column;
+  max-width:min(76%,520px);
+  gap:5px
 }
+
+.message-row.own .message-content{
+  align-items:flex-end
+}
+
+.message-row.other .message-content{
+  align-items:flex-start
+}
+
+/* 닉네임 */
+
+.message-user{
+  font-size:11px;
+  color:#aeb5c5;
+  padding:0 5px
+}
+
+/* 말풍선 */
+
+.message-bubble{
+  padding:11px 15px;
+  border-radius:19px;
+  font-size:14px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  max-width:100%
+}
+
+.message-row.other .message-bubble{
+  background:#292c35;
+  color:#f3f4f6;
+  border-bottom-left-radius:5px
+}
+
+.message-row.own .message-bubble{
+  background:linear-gradient(135deg,#8255e8,#5544d9);
+  color:white;
+  border-bottom-right-radius:5px
+}
+
+/* 새 메시지 등장 애니메이션 */
+
+.message-enter{
+  animation:messageAppear .32s cubic-bezier(.2,.75,.3,1) both
+}
+
+@keyframes messageAppear{
+  from{
+    opacity:0;
+    transform:translateY(12px) scale(.97)
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1)
+  }
+}
+
+/* 입력창 */
 
 #chatForm{
   display:flex;
   gap:9px;
-  margin-top:12px
+  margin-top:14px;
+  align-items:center
 }
 
 #chatInput{
   flex:1;
-  min-width:0
+  min-width:0;
+  border-radius:24px;
+  padding:14px 17px;
+  background:#191c23;
+  border:1px solid #343842
 }
 
 #chatForm button{
   margin:0;
-  width:90px
+  width:82px;
+  border-radius:24px;
+  padding:14px 10px;
+  background:#7254df;
+  color:white
+}
+
+#chatForm button:active{
+  transform:scale(.96)
+}
+
+/* 스크롤바 */
+
+#messages::-webkit-scrollbar{
+  width:5px
+}
+
+#messages::-webkit-scrollbar-thumb{
+  background:#393d49;
+  border-radius:10px
+}
+
+/* 애니메이션 최소화 설정 */
+
+@media(prefers-reduced-motion:reduce){
+  .message-enter{
+    animation:none
+  }
+
+  #messages{
+    scroll-behavior:auto
+  }
 }
 
 @media(max-width:480px){
   .panel{padding:24px 19px}
   main{padding-top:25px}
+  #messages{padding:14px 10px}
+  .message-content{max-width:82%}
 }
+
 </style>
 </head>
 
@@ -460,32 +566,19 @@ button{
 
     <div id="nicknameWrap" style="display:none">
       <label for="nickname">닉네임</label>
-      <input
-        id="nickname"
-        maxlength="20"
-        autocomplete="nickname"
-        placeholder="사용할 닉네임"
-      >
+      <input id="nickname" maxlength="20"
+        autocomplete="nickname" placeholder="사용할 닉네임">
     </div>
 
     <label for="username">아이디</label>
-    <input
-      id="username"
-      maxlength="16"
+    <input id="username" maxlength="16"
       autocomplete="username"
-      placeholder="영문 소문자와 숫자 4~16자"
-      required
-    >
+      placeholder="영문 소문자와 숫자 4~16자" required>
 
     <label for="password">비밀번호</label>
-    <input
-      id="password"
-      type="password"
-      minlength="8"
-      autocomplete="current-password"
-      placeholder="8자 이상"
-      required
-    >
+    <input id="password" type="password"
+      minlength="8" autocomplete="current-password"
+      placeholder="8자 이상" required>
 
     <button class="primary" id="submitButton" type="submit">
       로그인
@@ -528,12 +621,8 @@ button{
 
   <form id="chatForm">
 
-    <input
-      id="chatInput"
-      maxlength="500"
-      placeholder="메시지를 입력하세요."
-      required
-    >
+    <input id="chatInput" maxlength="500"
+      placeholder="메시지를 입력하세요." required>
 
     <button class="primary" type="submit">전송</button>
 
@@ -602,106 +691,102 @@ let currentUser = null;
 let stopMessages = null;
 
 const nameCache = new Map();
+const renderedMessages = new Map();
 
 
-function showNotice(message, target = "notice") {
-  const box = $(target);
-  box.textContent = message;
-  box.style.display = "block";
+function showNotice(message,target="notice"){
+  const box=$(target);
+  box.textContent=message;
+  box.style.display="block";
+}
+
+function hideNotice(target="notice"){
+  $(target).style.display="none";
+}
+
+function usernameEmail(username){
+  return username+"@id.secret-portal-a9f61.firebaseapp.com";
 }
 
 
-function hideNotice(target = "notice") {
-  $(target).style.display = "none";
-}
+function setMode(next){
 
+  mode=next;
 
-function usernameEmail(username) {
-  return username + "@id.secret-portal-a9f61.firebaseapp.com";
-}
+  const signup=mode==="signup";
 
+  $("loginTab").classList.toggle("active",!signup);
+  $("signupTab").classList.toggle("active",signup);
 
-function setMode(next) {
-  mode = next;
+  $("nicknameWrap").style.display=signup?"block":"none";
+  $("nickname").required=signup;
 
-  const signup = mode === "signup";
+  $("heading").textContent=signup
+    ?"Create account."
+    :"Welcome back.";
 
-  $("loginTab").classList.toggle("active", !signup);
-  $("signupTab").classList.toggle("active", signup);
+  $("description").textContent=signup
+    ?"새 계정을 만들고 커뮤니티에 참여하세요."
+    :"로그인하여 커뮤니티에 참여하세요.";
 
-  $("nicknameWrap").style.display = signup ? "block" : "none";
-  $("nickname").required = signup;
+  $("submitButton").textContent=signup
+    ?"회원가입"
+    :"로그인";
 
-  $("heading").textContent = signup
-    ? "Create account."
-    : "Welcome back.";
-
-  $("description").textContent = signup
-    ? "새 계정을 만들고 커뮤니티에 참여하세요."
-    : "로그인하여 커뮤니티에 참여하세요.";
-
-  $("submitButton").textContent = signup
-    ? "회원가입"
-    : "로그인";
-
-  $("password").autocomplete = signup
-    ? "new-password"
-    : "current-password";
+  $("password").autocomplete=signup
+    ?"new-password"
+    :"current-password";
 
   hideNotice();
 }
 
 
-$("loginTab").addEventListener("click", () => setMode("login"));
-$("signupTab").addEventListener("click", () => setMode("signup"));
+$("loginTab").addEventListener("click",()=>setMode("login"));
+$("signupTab").addEventListener("click",()=>setMode("signup"));
 
 
-function readableError(error) {
-  const code = error?.code || "";
+function readableError(error){
 
-  const messages = {
-    "auth/email-already-in-use": "이미 사용 중인 아이디입니다.",
-    "auth/invalid-credential": "아이디 또는 비밀번호가 올바르지 않습니다.",
-    "auth/weak-password": "비밀번호는 8자 이상으로 설정하세요.",
-    "auth/too-many-requests": "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
-    "auth/network-request-failed": "네트워크 연결을 확인하세요.",
-    "permission-denied": "Firebase 보안 규칙에서 요청을 거부했습니다.",
-    "unavailable": "Firebase 서버에 연결할 수 없습니다."
+  const code=error?.code||"";
+
+  const messages={
+    "auth/email-already-in-use":"이미 사용 중인 아이디입니다.",
+    "auth/invalid-credential":"아이디 또는 비밀번호가 올바르지 않습니다.",
+    "auth/weak-password":"비밀번호는 8자 이상으로 설정하세요.",
+    "auth/too-many-requests":"요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
+    "auth/network-request-failed":"네트워크 연결을 확인하세요.",
+    "permission-denied":"Firebase 보안 규칙에서 요청을 거부했습니다.",
+    "unavailable":"Firebase 서버에 연결할 수 없습니다."
   };
 
-  return messages[code] || error?.message || "알 수 없는 오류가 발생했습니다.";
+  return messages[code]||error?.message||"알 수 없는 오류가 발생했습니다.";
 }
 
 
-/* 기본 프로필 사진 생성 */
+/* 기본 프로필 사진 */
 
-function createDefaultAvatar() {
+function createDefaultAvatar(){
 
-  const avatar = document.createElement("div");
+  const avatar=document.createElement("div");
+  avatar.className="default-avatar";
 
-  avatar.className = "default-avatar";
-
-  const svg = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "svg"
+  const svg=document.createElementNS(
+    "http://www.w3.org/2000/svg","svg"
   );
 
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox","0 0 100 100");
 
-  const head = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "circle"
+  const head=document.createElementNS(
+    "http://www.w3.org/2000/svg","circle"
   );
 
-  head.setAttribute("cx", "50");
-  head.setAttribute("cy", "34");
-  head.setAttribute("r", "19");
-  head.setAttribute("fill", "#A6A6B0");
+  head.setAttribute("cx","50");
+  head.setAttribute("cy","34");
+  head.setAttribute("r","19");
+  head.setAttribute("fill","#A6A6B0");
 
-  const body = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "path"
+  const body=document.createElementNS(
+    "http://www.w3.org/2000/svg","path"
   );
 
   body.setAttribute(
@@ -709,9 +794,9 @@ function createDefaultAvatar() {
     "M15 91 C17 66 31 57 50 57 C69 57 83 66 85 91 Z"
   );
 
-  body.setAttribute("fill", "#A6A6B0");
+  body.setAttribute("fill","#A6A6B0");
 
-  svg.append(head, body);
+  svg.append(head,body);
   avatar.append(svg);
 
   return avatar;
@@ -720,101 +805,96 @@ function createDefaultAvatar() {
 
 /* 회원가입 및 로그인 */
 
-$("authForm").addEventListener("submit", async event => {
+$("authForm").addEventListener("submit",async event=>{
 
   event.preventDefault();
-
   hideNotice();
 
-  const username = $("username").value.trim();
-  const password = $("password").value;
-  const nickname = $("nickname").value.trim();
+  const username=$("username").value.trim();
+  const password=$("password").value;
+  const nickname=$("nickname").value.trim();
 
-  if (!/^[a-z0-9]{4,16}$/.test(username)) {
+  if(!/^[a-z0-9]{4,16}$/.test(username)){
     showNotice("아이디는 영문 소문자와 숫자만 사용하며 4~16자로 입력하세요.");
     return;
   }
 
-  if (password.length < 8) {
+  if(password.length<8){
     showNotice("비밀번호는 8자 이상이어야 합니다.");
     return;
   }
 
-  if (mode === "signup" && !nickname) {
+  if(mode==="signup"&&!nickname){
     showNotice("닉네임을 입력하세요.");
     return;
   }
 
-  const button = $("submitButton");
-  button.disabled = true;
+  const button=$("submitButton");
+  button.disabled=true;
 
-  try {
+  try{
 
-    if (mode === "signup") {
+    if(mode==="signup"){
 
-      const credential = await createUserWithEmailAndPassword(
-        auth,
-        usernameEmail(username),
-        password
+      const credential=await createUserWithEmailAndPassword(
+        auth,usernameEmail(username),password
       );
 
-      try {
+      try{
 
-        await runTransaction(db, async transaction => {
+        await runTransaction(db,async transaction=>{
 
-          const usernameRef = doc(db, "usernames", username);
-          const userRef = doc(db, "users", credential.user.uid);
+          const usernameRef=doc(db,"usernames",username);
+          const userRef=doc(db,"users",credential.user.uid);
 
-          const existing = await transaction.get(usernameRef);
+          const existing=await transaction.get(usernameRef);
 
-          if (existing.exists()) {
+          if(existing.exists()){
             throw new Error("DUPLICATE_USERNAME");
           }
 
-          transaction.set(usernameRef, {
-            uid: credential.user.uid,
-            createdAt: serverTimestamp()
+          transaction.set(usernameRef,{
+            uid:credential.user.uid,
+            createdAt:serverTimestamp()
           });
 
-          transaction.set(userRef, {
-            username: username,
-            nickname: nickname,
-            bio: "",
-            createdAt: serverTimestamp()
+          transaction.set(userRef,{
+            username:username,
+            nickname:nickname,
+            bio:"",
+            createdAt:serverTimestamp()
           });
 
         });
 
         showNotice("회원가입이 완료되었습니다.");
 
-      } catch (error) {
+      }catch(error){
 
-        await deleteUser(credential.user).catch(() => {});
+        await deleteUser(credential.user).catch(()=>{});
         throw error;
 
       }
 
-    } else {
+    }else{
 
       await signInWithEmailAndPassword(
-        auth,
-        usernameEmail(username),
-        password
+        auth,usernameEmail(username),password
       );
 
     }
 
-  } catch (error) {
+  }catch(error){
 
-    if (error.message === "DUPLICATE_USERNAME") {
+    if(error.message==="DUPLICATE_USERNAME"){
       showNotice("이미 사용 중인 아이디입니다. 다른 아이디를 선택하세요.");
-    } else {
+    }else{
       showNotice(readableError(error));
     }
 
-  } finally {
+  }finally{
 
-    button.disabled = false;
+    button.disabled=false;
 
   }
 
@@ -823,16 +903,12 @@ $("authForm").addEventListener("submit", async event => {
 
 /* 로그아웃 */
 
-$("logoutButton").addEventListener("click", async () => {
+$("logoutButton").addEventListener("click",async()=>{
 
-  try {
-
+  try{
     await signOut(auth);
-
-  } catch (error) {
-
-    showNotice(readableError(error), "chatNotice");
-
+  }catch(error){
+    showNotice(readableError(error),"chatNotice");
   }
 
 });
@@ -840,25 +916,25 @@ $("logoutButton").addEventListener("click", async () => {
 
 /* 닉네임 불러오기 */
 
-async function getNickname(uid) {
+async function getNickname(uid){
 
-  if (nameCache.has(uid)) {
+  if(nameCache.has(uid)){
     return nameCache.get(uid);
   }
 
-  try {
+  try{
 
-    const snapshot = await getDoc(doc(db, "users", uid));
+    const snapshot=await getDoc(doc(db,"users",uid));
 
-    const nickname = snapshot.exists()
-      ? snapshot.data().nickname
-      : "회원";
+    const nickname=snapshot.exists()
+      ?snapshot.data().nickname
+      :"회원";
 
-    nameCache.set(uid, nickname);
+    nameCache.set(uid,nickname);
 
     return nickname;
 
-  } catch {
+  }catch{
 
     return "회원";
 
@@ -867,93 +943,159 @@ async function getNickname(uid) {
 }
 
 
+/* 메시지 말풍선 생성 */
+
+async function createMessage(messageDoc){
+
+  const data=messageDoc.data();
+
+  const isOwn=data.uid===currentUser?.uid;
+
+  const row=document.createElement("div");
+
+  row.className="message-row "+(isOwn?"own":"other");
+
+  row.dataset.messageId=messageDoc.id;
+
+  const content=document.createElement("div");
+  content.className="message-content";
+
+  if(!isOwn){
+
+    const avatar=createDefaultAvatar();
+
+    row.append(avatar);
+
+    const nickname=document.createElement("div");
+    nickname.className="message-user";
+    nickname.textContent=await getNickname(data.uid);
+
+    content.append(nickname);
+
+  }
+
+  const bubble=document.createElement("div");
+
+  bubble.className="message-bubble";
+  bubble.textContent=data.text||"";
+
+  content.append(bubble);
+  row.append(content);
+
+  row.classList.add("message-enter");
+
+  return row;
+}
+
+
 /* 전체 채팅 실시간 동기화 */
 
-function startChat() {
+function startChat(){
 
-  if (stopMessages) {
+  if(stopMessages){
     stopMessages();
   }
 
-  const messagesQuery = query(
-    collection(db, "messages"),
-    orderBy("createdAt", "desc"),
+  renderedMessages.clear();
+
+  $("messages").replaceChildren();
+
+  const messagesQuery=query(
+    collection(db,"messages"),
+    orderBy("createdAt","desc"),
     limit(50)
   );
 
-  stopMessages = onSnapshot(
+  let firstSnapshot=true;
+
+  stopMessages=onSnapshot(
     messagesQuery,
 
-    async snapshot => {
+    async snapshot=>{
 
-      const container = $("messages");
+      const container=$("messages");
 
-      container.replaceChildren();
+      const docs=snapshot.docs.slice().reverse();
 
-      const messages = snapshot.docs.reverse();
+      const existingIds=new Set(
+        docs.map(messageDoc=>messageDoc.id)
+      );
 
-      if (messages.length === 0) {
+      /* 삭제된 메시지 정리 */
 
-        const empty = document.createElement("p");
+      for(const [id,element] of renderedMessages){
 
-        empty.className = "sub";
+        if(!existingIds.has(id)){
+          element.remove();
+          renderedMessages.delete(id);
+        }
 
-        empty.textContent =
-          "아직 메시지가 없습니다. 첫 메시지를 작성해 보세요.";
+      }
+
+      /* 처음 불러올 때는 시간순으로 표시 */
+
+      if(firstSnapshot){
+
+        firstSnapshot=false;
+
+        const fragment=document.createDocumentFragment();
+
+        for(const messageDoc of docs){
+
+          if(renderedMessages.has(messageDoc.id)){
+            continue;
+          }
+
+          const element=await createMessage(messageDoc);
+
+          renderedMessages.set(messageDoc.id,element);
+
+          fragment.append(element);
+
+        }
+
+        container.append(fragment);
+
+      }else{
+
+        /* 이후에는 새로 도착한 메시지만 추가 */
+
+        for(const messageDoc of docs){
+
+          if(renderedMessages.has(messageDoc.id)){
+            continue;
+          }
+
+          const element=await createMessage(messageDoc);
+
+          renderedMessages.set(messageDoc.id,element);
+
+          container.append(element);
+
+        }
+
+      }
+
+      if(renderedMessages.size===0){
+
+        const empty=document.createElement("p");
+
+        empty.className="sub";
+        empty.textContent="아직 메시지가 없습니다. 첫 메시지를 작성해 보세요.";
 
         container.append(empty);
 
-        return;
-
       }
 
-      for (const messageDoc of messages) {
-
-        const data = messageDoc.data();
-
-        const item = document.createElement("div");
-
-        item.className = "message";
-
-
-        /* 프로필 사진과 닉네임 */
-
-        const userLine = document.createElement("div");
-
-        userLine.className = "message-user";
-
-        const avatar = createDefaultAvatar();
-
-        const nicknameText = document.createElement("span");
-
-        nicknameText.textContent = await getNickname(data.uid);
-
-        userLine.append(avatar, nicknameText);
-
-
-        /* 메시지 내용 */
-
-        const textLine = document.createElement("div");
-
-        textLine.className = "message-text";
-
-        textLine.textContent = data.text || "";
-
-
-        item.append(userLine, textLine);
-
-        container.append(item);
-
-      }
-
-      container.scrollTop = container.scrollHeight;
+      container.scrollTo({
+        top:container.scrollHeight,
+        behavior:"smooth"
+      });
 
     },
 
-    error => {
-
-      showNotice(readableError(error), "chatNotice");
-
+    error=>{
+      showNotice(readableError(error),"chatNotice");
     }
 
   );
@@ -963,35 +1105,40 @@ function startChat() {
 
 /* 메시지 전송 */
 
-$("chatForm").addEventListener("submit", async event => {
+$("chatForm").addEventListener("submit",async event=>{
 
   event.preventDefault();
 
-  if (!currentUser) return;
+  if(!currentUser)return;
 
-  const input = $("chatInput");
+  const input=$("chatInput");
+  const text=input.value.trim();
 
-  const text = input.value.trim();
+  if(!text||text.length>500)return;
 
-  if (!text || text.length > 500) return;
+  const button=$("chatForm").querySelector("button");
 
-  try {
+  button.disabled=true;
 
-    await addDoc(collection(db, "messages"), {
+  try{
 
-      uid: currentUser.uid,
-      text: text,
-      createdAt: serverTimestamp()
-
+    await addDoc(collection(db,"messages"),{
+      uid:currentUser.uid,
+      text:text,
+      createdAt:serverTimestamp()
     });
 
-    input.value = "";
-
+    input.value="";
     hideNotice("chatNotice");
 
-  } catch (error) {
+  }catch(error){
 
-    showNotice(readableError(error), "chatNotice");
+    showNotice(readableError(error),"chatNotice");
+
+  }finally{
+
+    button.disabled=false;
+    input.focus();
 
   }
 
@@ -1000,44 +1147,47 @@ $("chatForm").addEventListener("submit", async event => {
 
 /* 로그인 상태 확인 */
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth,async user=>{
 
-  currentUser = user;
+  currentUser=user;
 
-  if (user) {
+  if(user){
 
-    $("authScreen").style.display = "none";
-    $("chatScreen").style.display = "block";
+    $("authScreen").style.display="none";
+    $("chatScreen").style.display="block";
 
-    try {
+    try{
 
-      const profile = await getDoc(
-        doc(db, "users", user.uid)
+      const profile=await getDoc(
+        doc(db,"users",user.uid)
       );
 
-      $("welcomeText").textContent = profile.exists()
-        ? profile.data().nickname + "님, 환영합니다."
-        : "로그인되었습니다.";
+      $("welcomeText").textContent=profile.exists()
+        ?profile.data().nickname+"님, 환영합니다."
+        :"로그인되었습니다.";
 
       startChat();
 
-    } catch (error) {
+    }catch(error){
 
-      showNotice(readableError(error), "chatNotice");
+      showNotice(readableError(error),"chatNotice");
 
     }
 
-  } else {
+  }else{
 
-    if (stopMessages) {
-
+    if(stopMessages){
       stopMessages();
-      stopMessages = null;
-
+      stopMessages=null;
     }
 
-    $("chatScreen").style.display = "none";
-    $("authScreen").style.display = "block";
+    renderedMessages.clear();
+    nameCache.clear();
+
+    $("messages").replaceChildren();
+
+    $("chatScreen").style.display="none";
+    $("authScreen").style.display="block";
 
   }
 
@@ -1051,18 +1201,18 @@ onAuthStateChanged(auth, async user => {
 
   /* 6과 9를 동시에 누르면 포털 열기 */
 
-  window.addEventListener("keydown", event => {
+  window.addEventListener("keydown",event=>{
 
-    if (isSix(event)) pressed.add("6");
-    if (isNine(event)) pressed.add("9");
+    if(isSix(event))pressed.add("6");
+    if(isNine(event))pressed.add("9");
 
-    if (pressed.has("6") && pressed.has("9") && !opened) {
+    if(pressed.has("6")&&pressed.has("9")&&!opened){
 
-      opened = true;
+      opened=true;
 
-      const tab = window.open("about:blank", "_blank");
+      const tab=window.open("about:blank","_blank");
 
-      if (!tab) {
+      if(!tab){
 
         alert("새 탭이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.");
 
@@ -1079,23 +1229,21 @@ onAuthStateChanged(auth, async user => {
   });
 
 
-  window.addEventListener("keyup", event => {
+  window.addEventListener("keyup",event=>{
 
-    if (isSix(event)) pressed.delete("6");
-    if (isNine(event)) pressed.delete("9");
+    if(isSix(event))pressed.delete("6");
+    if(isNine(event))pressed.delete("9");
 
-    if (!pressed.has("6") || !pressed.has("9")) {
-      opened = false;
+    if(!pressed.has("6")||!pressed.has("9")){
+      opened=false;
     }
 
   });
 
 
-  window.addEventListener("blur", () => {
-
+  window.addEventListener("blur",()=>{
     pressed.clear();
-    opened = false;
-
+    opened=false;
   });
 
 })();
