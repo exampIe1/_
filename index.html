@@ -255,9 +255,11 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 
 /* 메시지 옆 버튼 */
 .message-actions{
+  position:relative;
   display:flex;flex-shrink:0;align-items:center;gap:5px;
   margin-bottom:3px;opacity:0;transform:translateY(3px);
-  transition:opacity .18s ease,transform .18s ease
+  transition:opacity .18s ease,transform .18s ease;
+  z-index:5
 }
 .message-row:hover .message-actions,
 .message-row:focus-within .message-actions{
@@ -297,31 +299,43 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 }
 .reaction-chip .reaction-count{font-size:11px;color:#c5c9d3}
 
-/* 이모지 선택창 */
-.emoji-picker{
-  position:absolute;z-index:20;bottom:39px;
-  display:flex;gap:3px;padding:7px;
-  background:#242731;border:1px solid #414653;
-  border-radius:13px;box-shadow:0 8px 28px #0008;
+/*
+  반응창과 더보기 메뉴는 이제 message-row가 아니라
+  message-actions를 기준으로 배치한다.
+*/
+.emoji-picker,.more-menu{
+  position:absolute;
+  top:calc(100% + 8px);
+  bottom:auto;
+  z-index:30;
   animation:modalAppear .15s ease both
 }
-.message-row.own .emoji-picker{left:0}
-.message-row.other .emoji-picker{right:0}
+.emoji-picker{
+  display:flex;gap:3px;padding:7px;
+  background:#242731;border:1px solid #414653;
+  border-radius:13px;box-shadow:0 8px 28px #0008
+}
+/* 내 메시지의 반응 버튼은 오른쪽 끝 */
+.message-row.own .emoji-picker{
+  right:0;left:auto
+}
+/* 상대 메시지의 반응 버튼은 왼쪽 끝 */
+.message-row.other .emoji-picker{
+  left:0;right:auto
+}
 .emoji-choice{
   width:34px;height:34px;border:0;border-radius:8px;
   background:transparent;font-size:19px;cursor:pointer
 }
 .emoji-choice:hover{background:#414653;transform:scale(1.12)}
 
-/* 더보기 메뉴 */
+/* 더보기 메뉴: 내 메시지에만 생성 */
 .more-menu{
-  position:absolute;z-index:25;bottom:39px;
+  left:0;
   min-width:145px;padding:5px;background:#242731;
   border:1px solid #414653;border-radius:11px;
   box-shadow:0 8px 28px #0008
 }
-.message-row.own .more-menu{left:0}
-.message-row.other .more-menu{right:0}
 .more-menu button{
   display:block;width:100%;padding:10px 11px;
   border:0;border-radius:7px;background:transparent;
@@ -329,9 +343,6 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 }
 .more-menu button:hover{background:#393e4b}
 .more-menu .danger{color:#ff929c}
-.more-menu .menu-info{
-  padding:9px 10px;color:#aeb5c5;font-size:11px;line-height:1.5
-}
 
 /* 메시지 등장 애니메이션 */
 .message-enter{animation:messageAppear .32s cubic-bezier(.2,.75,.3,1) both}
@@ -925,8 +936,8 @@ async function toggleReaction(messageId,emoji){
   }
 }
 
-/* 반응 선택창 */
-function createEmojiPicker(messageId,row){
+/* 반응 선택창: 버튼 묶음 기준으로 배치 */
+function createEmojiPicker(messageId,actions){
   closeFloatingMenus();
 
   const picker = document.createElement("div");
@@ -948,45 +959,37 @@ function createEmojiPicker(messageId,row){
     picker.append(button);
   });
 
-  row.append(picker);
+  actions.append(picker);
 }
 
-/* 더보기 메뉴 */
-function createMoreMenu(messageId,data,row,isOwn){
+/* 더보기 메뉴: 내 메시지의 버튼 묶음 기준 */
+function createMoreMenu(messageId,data,actions){
   closeFloatingMenus();
 
   const menu = document.createElement("div");
   menu.className = "more-menu";
 
-  if(isOwn){
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "메시지 수정";
-    editButton.addEventListener("click",event=>{
-      event.stopPropagation();
-      menu.remove();
-      openEditModal(messageId,data.text || "");
-    });
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.textContent = "메시지 수정";
+  editButton.addEventListener("click",event=>{
+    event.stopPropagation();
+    menu.remove();
+    openEditModal(messageId,data.text || "");
+  });
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "danger";
-    deleteButton.textContent = "메시지 삭제";
-    deleteButton.addEventListener("click",event=>{
-      event.stopPropagation();
-      menu.remove();
-      openDeleteModal(messageId);
-    });
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+  deleteButton.className = "danger";
+  deleteButton.textContent = "메시지 삭제";
+  deleteButton.addEventListener("click",event=>{
+    event.stopPropagation();
+    menu.remove();
+    openDeleteModal(messageId);
+  });
 
-    menu.append(editButton,deleteButton);
-  }else{
-    const info = document.createElement("div");
-    info.className = "menu-info";
-    info.textContent = "다른 회원의 메시지는 수정하거나 삭제할 수 없습니다.";
-    menu.append(info);
-  }
-
-  row.append(menu);
+  menu.append(editButton,deleteButton);
+  actions.append(menu);
 }
 
 /* 반응 표시 영역 실시간 갱신 */
@@ -1117,19 +1120,8 @@ async function createMessage(messageDoc,animate=true){
     const actions = document.createElement("div");
     actions.className = "message-actions";
 
-    const moreButton = createIconButton("more","더보기");
     const replyButton = createIconButton("reply","답장");
     const reactionButton = createIconButton("react","반응");
-
-    moreButton.addEventListener("click",event=>{
-      event.stopPropagation();
-      const existing = row.querySelector(".more-menu");
-      if(existing){
-        existing.remove();
-      }else{
-        createMoreMenu(messageDoc.id,data,row,isOwn);
-      }
-    });
 
     replyButton.addEventListener("click",()=>{
       closeFloatingMenus();
@@ -1138,23 +1130,34 @@ async function createMessage(messageDoc,animate=true){
 
     reactionButton.addEventListener("click",event=>{
       event.stopPropagation();
-      const existing = row.querySelector(".emoji-picker");
+      const existing = actions.querySelector(".emoji-picker");
       if(existing){
         existing.remove();
       }else{
-        createEmojiPicker(messageDoc.id,row);
+        createEmojiPicker(messageDoc.id,actions);
       }
     });
 
-    /*
-      다른 회원: 반응 → 답장 → 더보기
-      내 메시지: 더보기 → 답장 → 반응
-    */
     if(isOwn){
+      /* 내 메시지: 더보기 → 답장 → 반응 */
+      const moreButton = createIconButton("more","더보기");
+
+      moreButton.addEventListener("click",event=>{
+        event.stopPropagation();
+        const existing = actions.querySelector(".more-menu");
+        if(existing){
+          existing.remove();
+        }else{
+          createMoreMenu(messageDoc.id,data,actions);
+        }
+      });
+
       actions.append(moreButton,replyButton,reactionButton);
       row.append(actions,content);
+
     }else{
-      actions.append(reactionButton,replyButton,moreButton);
+      /* 상대 메시지: 반응 → 답장 (더보기 버튼 없음) */
+      actions.append(reactionButton,replyButton);
       row.append(content,actions);
     }
 
