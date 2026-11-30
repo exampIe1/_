@@ -222,6 +222,12 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 }
 .message-row.own .message-content{align-items:flex-end}
 .message-row.other .message-content{align-items:flex-start}
+
+/* 상대방 메시지는 오른쪽 액션 버튼 공간 확보 */
+.message-row.other .message-content{
+  max-width:min(calc(76% - 75px),520px)
+}
+
 .message-user{font-size:11px;color:#aeb5c5;padding:0 5px}
 
 /* 말풍선과 반응을 묶는 래퍼 */
@@ -334,7 +340,7 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .message-action:active{transform:scale(.94)}
 .message-action:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 
-/* 반응 표시 */
+/* 반응 표시 영역: 말풍선에 가깝게 배치하고 툴팁 우선순위 확보 */
 .reaction-summary{
   position:relative;
   top:auto;
@@ -343,17 +349,17 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   display:flex;
   flex-wrap:wrap;
   gap:4px;
-  margin-top:3px;
+  margin-top:-7px;
   min-height:0;
   max-width:min(270px,calc(100vw - 75px));
-  z-index:4;
+  z-index:20;
   pointer-events:auto
 }
 
 /* 반응 버튼 */
 .reaction-chip{
   position:relative;
-  z-index:6;
+  z-index:auto;
   display:inline-flex;
   align-items:center;
   justify-content:center;
@@ -535,6 +541,12 @@ input:focus,textarea:focus{border-color:#aeb5c5}
   .panel{padding:24px 19px}
   #messages{padding:14px 10px 24px}
   .message-content{max-width:82%}
+
+  /* 모바일에서도 상대방 메시지 버튼이 잘리지 않도록 공간 확보 */
+  .message-row.other .message-content{
+    max-width:calc(82% - 75px)
+  }
+
   .chat-head{margin-bottom:10px}
   .message-actions{opacity:1;transform:translateY(-50%);gap:4px}
   .message-action{width:30px;height:30px}
