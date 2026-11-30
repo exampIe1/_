@@ -44,68 +44,405 @@
   const isSix = e => e.key === "6" || e.code === "Numpad6";
   const isNine = e => e.key === "9" || e.code === "Numpad9";
 
-  function portalDocument() {
-    return `<!doctype html>
-<html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0c0f"><title>PORTAL</title>
+  
+function portalDocument() {
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c0f">
+<title>PORTAL</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b0c0f;color:#f3f4f6;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0c0f;color:#f3f4f6;font-family:system-ui,sans-serif}
 .top{height:72px;border-bottom:1px solid #24262c;display:flex;align-items:center;justify-content:space-between;padding:0 6vw}
-.logo{font-size:16px;font-weight:850;letter-spacing:.18em}.top-note{font-size:12px;color:#777d89;letter-spacing:.08em}
-main{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:36px 18px}
-.panel{width:min(420px,100%);padding:36px;border:1px solid #292c34;background:#111318;border-radius:18px;box-shadow:0 24px 80px #0008}
-.kicker{font-size:11px;letter-spacing:.2em;color:#9298a6;font-weight:750}
-h1{font-size:32px;letter-spacing:-.05em;margin:12px 0 8px}.sub{color:#8e94a1;font-size:13px;line-height:1.7;margin:0 0 28px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0b0c0f;padding:4px;border-radius:10px;margin-bottom:24px}
-.tab{border:0;border-radius:7px;background:transparent;color:#858b98;padding:11px;font-size:13px;cursor:pointer}
-.tab.active{background:#292d37;color:#fff}
+.logo{font-size:16px;font-weight:850;letter-spacing:.18em}
+.top-note{font-size:12px;color:#777d89}
+main{max-width:850px;margin:0 auto;padding:45px 18px}
+.panel{max-width:420px;margin:5vh auto;padding:30px;border:1px solid #292c34;background:#111318;border-radius:18px}
+h1{font-size:30px;margin:12px 0}
+.sub{color:#9298a6;font-size:13px;line-height:1.7}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0b0c0f;padding:4px;border-radius:10px;margin:24px 0}
+.tab{border:0;border-radius:7px;background:transparent;color:#858b98;padding:12px;cursor:pointer}
+.tab.active{background:#292d37;color:white}
 label{display:block;color:#c7cbd3;font-size:12px;margin:16px 0 8px}
-input{width:100%;border:1px solid #30343e;background:#0c0e12;color:#fff;border-radius:9px;padding:13px 14px;font-size:14px;outline:none}
-input:focus{border-color:#8b96ff;box-shadow:0 0 0 3px #7784ff20}
-.primary{width:100%;border:0;border-radius:9px;background:#e9ebf2;color:#11131a;padding:14px;font-size:14px;font-weight:750;margin-top:24px;cursor:pointer}
-.primary:hover{background:#fff}.hint{font-size:11px;line-height:1.6;color:#737987;margin:18px 0 0;text-align:center}
-.notice{display:none;margin-top:16px;padding:11px 12px;border:1px solid #4a3e25;background:#211b10;color:#e5c98e;border-radius:8px;font-size:12px;line-height:1.6}
-@media(max-width:480px){.panel{padding:27px 22px}}
-</style></head><body>
-<header class="top"><div class="logo">PORTAL<span style="color:#858bff">.</span></div><div class="top-note">PRIVATE COMMUNITY</div></header>
-<main><section class="panel">
-<div class="kicker">MEMBER ACCESS</div><h1 id="heading">Welcome back.</h1>
-<p class="sub" id="description">로그인하여 커뮤니티에 참여하세요.</p>
-<div class="tabs"><button class="tab active" id="loginTab" type="button">로그인</button><button class="tab" id="signupTab" type="button">회원가입</button></div>
-<form id="authForm">
-<div id="nicknameWrap" style="display:none"><label for="nickname">닉네임</label><input id="nickname" name="nickname" maxlength="20" autocomplete="nickname" placeholder="사용할 닉네임"></div>
-<label for="email">이메일</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
-<label for="password">비밀번호</label><input id="password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="8자 이상" required>
-<button class="primary" id="submitButton" type="submit">로그인</button>
-</form>
-<div class="notice" id="notice" role="status">화면 디자인 단계입니다. 실제 계정 생성과 로그인은 Firebase 연결 후 활성화됩니다.</div>
-<p class="hint">계정 정보는 다른 사람과 공유하지 마세요.</p>
-</section></main>
-<script>
-(() => {
- let mode = "login";
- const loginTab=document.getElementById("loginTab"), signupTab=document.getElementById("signupTab");
- const heading=document.getElementById("heading"), description=document.getElementById("description");
- const nicknameWrap=document.getElementById("nicknameWrap"), nickname=document.getElementById("nickname");
- const password=document.getElementById("password"), submit=document.getElementById("submitButton");
- const notice=document.getElementById("notice"), form=document.getElementById("authForm");
- function setMode(next){
-   mode=next; const signup=mode==="signup";
-   loginTab.classList.toggle("active",!signup); signupTab.classList.toggle("active",signup);
-   nicknameWrap.style.display=signup?"block":"none"; nickname.required=signup;
-   heading.textContent=signup?"Create account.":"Welcome back.";
-   description.textContent=signup?"새 계정을 만들고 커뮤니티에 참여하세요.":"로그인하여 커뮤니티에 참여하세요.";
-   submit.textContent=signup?"회원가입":"로그인";
-   password.autocomplete=signup?"new-password":"current-password";
-   notice.style.display="none";
- }
- loginTab.addEventListener("click",()=>setMode("login"));
- signupTab.addEventListener("click",()=>setMode("signup"));
- form.addEventListener("submit",e=>{e.preventDefault();notice.style.display="block";});
-})();
-<\/script></body></html>`;
+input{width:100%;border:1px solid #30343e;background:#0c0e12;color:white;border-radius:9px;padding:13px;font-size:14px;outline:none}
+input:focus{border-color:#aeb5c5}
+button{font-family:inherit}
+.primary{width:100%;border:0;border-radius:9px;background:#e9ebf2;color:#11131a;padding:14px;font-weight:750;margin-top:22px;cursor:pointer}
+.primary:disabled{opacity:.5;cursor:wait}
+.notice{display:none;margin-top:15px;padding:12px;border:1px solid #454954;background:#191c22;color:#d9dce4;border-radius:8px;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.hint{font-size:11px;color:#737987;text-align:center;margin-top:18px}
+#chatScreen{display:none}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.chat-head h1{font-size:25px}
+.small-button{border:1px solid #343842;background:#171a20;color:#eee;border-radius:8px;padding:9px 13px;cursor:pointer}
+#messages{height:55vh;min-height:300px;overflow-y:auto;border:1px solid #292c34;background:#101216;border-radius:12px;padding:15px}
+.message{padding:11px 4px;border-bottom:1px solid #24262c;overflow-wrap:anywhere}
+.message:last-child{border:0}
+.message-user{font-size:12px;color:#aeb5c5;margin-bottom:5px}
+.message-text{font-size:14px;line-height:1.6;white-space:pre-wrap}
+#chatForm{display:flex;gap:9px;margin-top:12px}
+#chatInput{flex:1;min-width:0}
+#chatForm button{margin:0;width:90px}
+@media(max-width:480px){.panel{padding:24px 19px}main{padding-top:25px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">PORTAL.</div>
+  <div class="top-note">PRIVATE COMMUNITY</div>
+</header>
+
+<main>
+<section class="panel" id="authScreen">
+  <div style="font-size:11px;letter-spacing:.2em;color:#9298a6;font-weight:750">MEMBER ACCESS</div>
+  <h1 id="heading">Welcome back.</h1>
+  <p class="sub" id="description">로그인하여 커뮤니티에 참여하세요.</p>
+
+  <div class="tabs">
+    <button class="tab active" id="loginTab" type="button">로그인</button>
+    <button class="tab" id="signupTab" type="button">회원가입</button>
+  </div>
+
+  <form id="authForm">
+    <div id="nicknameWrap" style="display:none">
+      <label for="nickname">닉네임</label>
+      <input id="nickname" maxlength="20" autocomplete="nickname" placeholder="사용할 닉네임">
+    </div>
+
+    <label for="username">아이디</label>
+    <input id="username" maxlength="16" autocomplete="username"
+      placeholder="영문 소문자와 숫자 4~16자" required>
+
+    <label for="password">비밀번호</label>
+    <input id="password" type="password" minlength="8"
+      autocomplete="current-password" placeholder="8자 이상" required>
+
+    <button class="primary" id="submitButton" type="submit">로그인</button>
+  </form>
+
+  <div class="notice" id="notice" role="status"></div>
+  <p class="hint">아이디와 비밀번호를 다른 사람과 공유하지 마세요.</p>
+</section>
+
+<section id="chatScreen">
+  <div class="chat-head">
+    <div>
+      <div style="font-size:11px;letter-spacing:.15em;color:#9298a6">PUBLIC COMMUNITY</div>
+      <h1>전체 채팅</h1>
+      <div class="sub" id="welcomeText"></div>
+    </div>
+    <button class="small-button" id="logoutButton">로그아웃</button>
+  </div>
+
+  <div id="messages" aria-live="polite">
+    <p class="sub">메시지를 불러오는 중...</p>
+  </div>
+
+  <form id="chatForm">
+    <input id="chatInput" maxlength="500" placeholder="메시지를 입력하세요." required>
+    <button class="primary" type="submit">전송</button>
+  </form>
+  <div class="notice" id="chatNotice"></div>
+  <p class="hint">개인정보, 전화번호, 비밀번호 등은 채팅에 올리지 마세요.</p>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  deleteUser
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, runTransaction,
+  collection, addDoc, serverTimestamp,
+  query, orderBy, limit, onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCqFdT8NyTxDrFoFThPaO2txl4_Ta4Giys",
+  authDomain: "secret-portal-a9f61.firebaseapp.com",
+  projectId: "secret-portal-a9f61",
+  storageBucket: "secret-portal-a9f61.firebasestorage.app",
+  messagingSenderId: "706318139237",
+  appId: "1:706318139237:web:9378f7df8fbf3f6b44ab8c",
+  measurementId: "G-R5M1B9FHFE"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+
+let mode = "login";
+let currentUser = null;
+let stopMessages = null;
+const nameCache = new Map();
+
+function showNotice(message, target = "notice") {
+  const box = $(target);
+  box.textContent = message;
+  box.style.display = "block";
+}
+
+function hideNotice(target = "notice") {
+  $(target).style.display = "none";
+}
+
+function usernameEmail(username) {
+  return username + "@id.secret-portal-a9f61.firebaseapp.com";
+}
+
+function setMode(next) {
+  mode = next;
+  const signup = mode === "signup";
+
+  $("loginTab").classList.toggle("active", !signup);
+  $("signupTab").classList.toggle("active", signup);
+  $("nicknameWrap").style.display = signup ? "block" : "none";
+  $("nickname").required = signup;
+
+  $("heading").textContent = signup ? "Create account." : "Welcome back.";
+  $("description").textContent = signup
+    ? "새 계정을 만들고 커뮤니티에 참여하세요."
+    : "로그인하여 커뮤니티에 참여하세요.";
+
+  $("submitButton").textContent = signup ? "회원가입" : "로그인";
+  $("password").autocomplete = signup ? "new-password" : "current-password";
+  hideNotice();
+}
+
+$("loginTab").addEventListener("click", () => setMode("login"));
+$("signupTab").addEventListener("click", () => setMode("signup"));
+
+function readableError(error) {
+  const code = error?.code || "";
+
+  const messages = {
+    "auth/email-already-in-use": "이미 사용 중인 아이디입니다.",
+    "auth/invalid-credential": "아이디 또는 비밀번호가 올바르지 않습니다.",
+    "auth/weak-password": "비밀번호는 8자 이상으로 설정하세요.",
+    "auth/too-many-requests": "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
+    "auth/network-request-failed": "네트워크 연결을 확인하세요.",
+    "permission-denied": "Firebase 보안 규칙에서 요청을 거부했습니다.",
+    "unavailable": "Firebase 서버에 연결할 수 없습니다."
+  };
+
+  return messages[code] || error?.message || "알 수 없는 오류가 발생했습니다.";
+}
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  hideNotice();
+
+  const username = $("username").value.trim();
+  const password = $("password").value;
+  const nickname = $("nickname").value.trim();
+
+  if (!/^[a-z0-9]{4,16}$/.test(username)) {
+    showNotice("아이디는 영문 소문자와 숫자만 사용하며 4~16자로 입력하세요.");
+    return;
   }
+
+  if (password.length < 8) {
+    showNotice("비밀번호는 8자 이상이어야 합니다.");
+    return;
+  }
+
+  if (mode === "signup" && !nickname) {
+    showNotice("닉네임을 입력하세요.");
+    return;
+  }
+
+  const button = $("submitButton");
+  button.disabled = true;
+
+  try {
+    if (mode === "signup") {
+      const credential = await createUserWithEmailAndPassword(
+        auth, usernameEmail(username), password
+      );
+
+      try {
+        await runTransaction(db, async transaction => {
+          const usernameRef = doc(db, "usernames", username);
+          const userRef = doc(db, "users", credential.user.uid);
+
+          const existing = await transaction.get(usernameRef);
+
+          if (existing.exists()) {
+            throw new Error("DUPLICATE_USERNAME");
+          }
+
+          transaction.set(usernameRef, {
+            uid: credential.user.uid,
+            createdAt: serverTimestamp()
+          });
+
+          transaction.set(userRef, {
+            username: username,
+            nickname: nickname,
+            bio: "",
+            createdAt: serverTimestamp()
+          });
+        });
+
+        showNotice("회원가입이 완료되었습니다.");
+      } catch (error) {
+        await deleteUser(credential.user).catch(() => {});
+        throw error;
+      }
+    } else {
+      await signInWithEmailAndPassword(
+        auth, usernameEmail(username), password
+      );
+    }
+  } catch (error) {
+    if (error.message === "DUPLICATE_USERNAME") {
+      showNotice("이미 사용 중인 아이디입니다. 다른 아이디를 선택하세요.");
+    } else {
+      showNotice(readableError(error));
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+  } catch (error) {
+    showNotice(readableError(error), "chatNotice");
+  }
+});
+
+async function getNickname(uid) {
+  if (nameCache.has(uid)) return nameCache.get(uid);
+
+  try {
+    const snapshot = await getDoc(doc(db, "users", uid));
+    const nickname = snapshot.exists()
+      ? snapshot.data().nickname
+      : "회원";
+
+    nameCache.set(uid, nickname);
+    return nickname;
+  } catch {
+    return "회원";
+  }
+}
+
+function startChat() {
+  if (stopMessages) stopMessages();
+
+  const messagesQuery = query(
+    collection(db, "messages"),
+    orderBy("createdAt", "desc"),
+    limit(50)
+  );
+
+  stopMessages = onSnapshot(messagesQuery, async snapshot => {
+    const container = $("messages");
+    container.replaceChildren();
+
+    const messages = snapshot.docs.reverse();
+
+    if (messages.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "sub";
+      empty.textContent = "아직 메시지가 없습니다. 첫 메시지를 작성해 보세요.";
+      container.append(empty);
+      return;
+    }
+
+    for (const messageDoc of messages) {
+      const data = messageDoc.data();
+      const item = document.createElement("div");
+      item.className = "message";
+
+      const userLine = document.createElement("div");
+      userLine.className = "message-user";
+      userLine.textContent = await getNickname(data.uid);
+
+      const textLine = document.createElement("div");
+      textLine.className = "message-text";
+      textLine.textContent = data.text || "";
+
+      item.append(userLine, textLine);
+      container.append(item);
+    }
+
+    container.scrollTop = container.scrollHeight;
+  }, error => {
+    showNotice(readableError(error), "chatNotice");
+  });
+}
+
+$("chatForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) return;
+
+  const input = $("chatInput");
+  const text = input.value.trim();
+
+  if (!text || text.length > 500) return;
+
+  try {
+    await addDoc(collection(db, "messages"), {
+      uid: currentUser.uid,
+      text: text,
+      createdAt: serverTimestamp()
+    });
+
+    input.value = "";
+    hideNotice("chatNotice");
+  } catch (error) {
+    showNotice(readableError(error), "chatNotice");
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (user) {
+    $("authScreen").style.display = "none";
+    $("chatScreen").style.display = "block";
+
+    try {
+      const profile = await getDoc(doc(db, "users", user.uid));
+      $("welcomeText").textContent = profile.exists()
+        ? profile.data().nickname + "님, 환영합니다."
+        : "로그인되었습니다.";
+
+      startChat();
+    } catch (error) {
+      showNotice(readableError(error), "chatNotice");
+    }
+  } else {
+    if (stopMessages) {
+      stopMessages();
+      stopMessages = null;
+    }
+
+    $("chatScreen").style.display = "none";
+    $("authScreen").style.display = "block";
+  }
+});
+<\/script>
+</body>
+</html>`;
+}
+</script>
+</body>
+</html>`;
+}
+
 
   window.addEventListener("keydown", event => {
     if (isSix(event)) pressed.add("6");
