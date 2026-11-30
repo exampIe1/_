@@ -2,129 +2,93 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6fb">
-  <title>My Homepage</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f6fb">
+<title>My Homepage</title>
 
-  <style>
-    :root{
-      --ink:#182033;
-      --muted:#68738a;
-      --line:#e4e8f0;
-      --accent:#4258d0;
-      --surface:#fff;
-      --bg:#f4f6fb
-    }
-
-    *{box-sizing:border-box}
-
-    body{
-      margin:0;
-      min-height:100vh;
-      background:var(--bg);
-      color:var(--ink);
-      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
-    }
-
-    header{
-      height:72px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      padding:0 clamp(20px,6vw,84px);
-      background:rgba(255,255,255,.86);
-      border-bottom:1px solid var(--line)
-    }
-
-    .brand{
-      font-size:17px;
-      font-weight:750;
-      letter-spacing:-.03em
-    }
-
-    .status{
-      color:var(--muted);
-      font-size:13px
-    }
-
-    main{
-      width:min(1080px,calc(100% - 40px));
-      margin:0 auto;
-      padding:clamp(72px,13vh,140px) 0 80px
-    }
-
-    .eyebrow{
-      color:var(--accent);
-      font-size:12px;
-      font-weight:750;
-      letter-spacing:.16em;
-      text-transform:uppercase
-    }
-
-    h1{
-      margin:18px 0 14px;
-      font-size:clamp(42px,7vw,76px);
-      line-height:1.04;
-      letter-spacing:-.065em
-    }
-
-    .intro{
-      max-width:560px;
-      color:var(--muted);
-      font-size:16px;
-      line-height:1.8
-    }
-
-    .tiles{
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:16px;
-      margin-top:54px
-    }
-
-    .tile{
-      min-height:148px;
-      padding:22px;
-      background:var(--surface);
-      border:1px solid var(--line);
-      border-radius:18px
-    }
-
-    .tile-number{
-      color:var(--accent);
-      font-size:12px;
-      font-weight:750
-    }
-
-    .tile h2{
-      margin:22px 0 7px;
-      font-size:18px;
-      letter-spacing:-.03em
-    }
-
-    .tile p{
-      margin:0;
-      color:var(--muted);
-      font-size:13px;
-      line-height:1.6
-    }
-
-    footer{
-      width:min(1080px,calc(100% - 40px));
-      margin:0 auto;
-      padding:22px 0 34px;
-      border-top:1px solid var(--line);
-      color:var(--muted);
-      font-size:12px
-    }
-
-    @media(max-width:680px){
-      .tiles{grid-template-columns:1fr}
-      .tile{min-height:120px}
-      .tile h2{margin-top:14px}
-    }
-  </style>
+<style>
+:root{
+  --ink:#182033;
+  --muted:#68738a;
+  --line:#e4e8f0;
+  --accent:#4258d0;
+  --surface:#fff;
+  --bg:#f4f6fb
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+}
+header{
+  height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 clamp(20px,6vw,84px);
+  background:rgba(255,255,255,.86);
+  border-bottom:1px solid var(--line)
+}
+.brand{font-size:17px;font-weight:750;letter-spacing:-.03em}
+.status{color:var(--muted);font-size:13px}
+main{
+  width:min(1080px,calc(100% - 40px));
+  margin:0 auto;
+  padding:clamp(72px,13vh,140px) 0 80px
+}
+.eyebrow{
+  color:var(--accent);
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.16em;
+  text-transform:uppercase
+}
+h1{
+  margin:18px 0 14px;
+  font-size:clamp(42px,7vw,76px);
+  line-height:1.04;
+  letter-spacing:-.065em
+}
+.intro{
+  max-width:560px;
+  color:var(--muted);
+  font-size:16px;
+  line-height:1.8
+}
+.tiles{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-top:54px
+}
+.tile{
+  min-height:148px;
+  padding:22px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px
+}
+.tile-number{color:var(--accent);font-size:12px;font-weight:750}
+.tile h2{margin:22px 0 7px;font-size:18px;letter-spacing:-.03em}
+.tile p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+footer{
+  width:min(1080px,calc(100% - 40px));
+  margin:0 auto;
+  padding:22px 0 34px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px
+}
+@media(max-width:680px){
+  .tiles{grid-template-columns:1fr}
+  .tile{min-height:120px}
+  .tile h2{margin-top:14px}
+}
+</style>
 </head>
 
 <body>
@@ -178,8 +142,7 @@
   const isNine = e =>
     e.key === "9" || e.code === "Numpad9";
 
-
-  function portalDocument() {
+  function portalDocument(){
 
     return `<!doctype html>
 <html lang="ko">
@@ -190,7 +153,6 @@
 <title>PORTAL</title>
 
 <style>
-
 *{box-sizing:border-box}
 
 body{
@@ -216,10 +178,7 @@ body{
   letter-spacing:.18em
 }
 
-.top-note{
-  font-size:12px;
-  color:#777d89
-}
+.top-note{font-size:12px;color:#777d89}
 
 main{
   max-width:850px;
@@ -236,10 +195,7 @@ main{
   border-radius:18px
 }
 
-h1{
-  font-size:30px;
-  margin:12px 0
-}
+h1{font-size:30px;margin:12px 0}
 
 .sub{
   color:#9298a6;
@@ -265,10 +221,7 @@ h1{
   cursor:pointer
 }
 
-.tab.active{
-  background:#292d37;
-  color:white
-}
+.tab.active{background:#292d37;color:white}
 
 label{
   display:block;
@@ -288,10 +241,7 @@ input{
   outline:none
 }
 
-input:focus{
-  border-color:#aeb5c5
-}
-
+input:focus{border-color:#aeb5c5}
 button{font-family:inherit}
 
 .primary{
@@ -306,10 +256,7 @@ button{font-family:inherit}
   cursor:pointer
 }
 
-.primary:disabled{
-  opacity:.5;
-  cursor:wait
-}
+.primary:disabled{opacity:.5;cursor:wait}
 
 .notice{
   display:none;
@@ -369,7 +316,7 @@ button{font-family:inherit}
   overscroll-behavior:contain
 }
 
-/* 메시지 한 줄 */
+/* 메시지 행 */
 
 .message-row{
   display:flex;
@@ -378,15 +325,10 @@ button{font-family:inherit}
   width:100%
 }
 
-.message-row.other{
-  justify-content:flex-start
-}
+.message-row.other{justify-content:flex-start}
+.message-row.own{justify-content:flex-end}
 
-.message-row.own{
-  justify-content:flex-end
-}
-
-/* 프로필 사진 */
+/* 기본 프로필 */
 
 .default-avatar{
   width:32px;
@@ -400,12 +342,7 @@ button{font-family:inherit}
   overflow:hidden
 }
 
-.default-avatar svg{
-  width:28px;
-  height:28px
-}
-
-/* 메시지 내용 묶음 */
+.default-avatar svg{width:28px;height:28px}
 
 .message-content{
   display:flex;
@@ -414,15 +351,8 @@ button{font-family:inherit}
   gap:5px
 }
 
-.message-row.own .message-content{
-  align-items:flex-end
-}
-
-.message-row.other .message-content{
-  align-items:flex-start
-}
-
-/* 닉네임 */
+.message-row.own .message-content{align-items:flex-end}
+.message-row.other .message-content{align-items:flex-start}
 
 .message-user{
   font-size:11px;
@@ -454,22 +384,108 @@ button{font-family:inherit}
   border-bottom-right-radius:5px
 }
 
-/* 새 메시지 등장 애니메이션 */
+.message-bubble.deleted{
+  background:#202229!important;
+  color:#858b98!important;
+  font-style:italic;
+  border:1px solid #343842
+}
+
+/* 답장 미리보기 */
+
+.reply-preview{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:14px;
+  padding:12px 14px;
+  background:#191c23;
+  border-left:3px solid #8255e8;
+  border-radius:10px
+}
+
+.reply-preview-content{min-width:0}
+
+.reply-preview-title{
+  color:#a78bfa;
+  font-size:11px;
+  font-weight:700;
+  margin-bottom:4px
+}
+
+.reply-preview-text{
+  color:#d1d5df;
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+.reply-cancel{
+  border:0;
+  background:transparent;
+  color:#aeb5c5;
+  font-size:22px;
+  cursor:pointer
+}
+
+/* 답장 인용 */
+
+.reply-quote{
+  width:100%;
+  padding:8px 11px;
+  border-left:3px solid #a78bfa;
+  background:#191c23;
+  border-radius:7px;
+  margin-bottom:2px;
+  font-size:11px;
+  color:#b9bfcc;
+  overflow:hidden
+}
+
+.reply-quote-name{
+  color:#a78bfa;
+  font-weight:700;
+  margin-bottom:3px
+}
+
+.reply-quote-text{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+
+/* 메시지 버튼 */
+
+.message-actions{
+  display:flex;
+  gap:12px;
+  padding:0 5px;
+  margin-top:3px
+}
+
+.message-action{
+  border:0;
+  background:transparent;
+  color:#858b98;
+  font-size:11px;
+  padding:3px 0;
+  cursor:pointer
+}
+
+.message-action:hover{color:#c4b5fd}
+.message-action.delete:hover{color:#f28b8b}
+
+/* 등장 애니메이션 */
 
 .message-enter{
   animation:messageAppear .32s cubic-bezier(.2,.75,.3,1) both
 }
 
 @keyframes messageAppear{
-  from{
-    opacity:0;
-    transform:translateY(12px) scale(.97)
-  }
-
-  to{
-    opacity:1;
-    transform:translateY(0) scale(1)
-  }
+  from{opacity:0;transform:translateY(12px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
 
 /* 입력창 */
@@ -499,31 +515,17 @@ button{font-family:inherit}
   color:white
 }
 
-#chatForm button:active{
-  transform:scale(.96)
-}
+#chatForm button:active{transform:scale(.96)}
 
-/* 스크롤바 */
-
-#messages::-webkit-scrollbar{
-  width:5px
-}
-
+#messages::-webkit-scrollbar{width:5px}
 #messages::-webkit-scrollbar-thumb{
   background:#393d49;
   border-radius:10px
 }
 
-/* 애니메이션 최소화 설정 */
-
 @media(prefers-reduced-motion:reduce){
-  .message-enter{
-    animation:none
-  }
-
-  #messages{
-    scroll-behavior:auto
-  }
+  .message-enter{animation:none}
+  #messages{scroll-behavior:auto}
 }
 
 @media(max-width:480px){
@@ -532,7 +534,6 @@ button{font-family:inherit}
   #messages{padding:14px 10px}
   .message-content{max-width:82%}
 }
-
 </style>
 </head>
 
@@ -609,28 +610,27 @@ button{font-family:inherit}
       <div class="sub" id="welcomeText"></div>
     </div>
 
-    <button class="small-button" id="logoutButton">
+    <button class="small-button" id="logoutButton" type="button">
       로그아웃
     </button>
 
   </div>
 
   <div id="messages" aria-live="polite">
-  <p class="sub">메시지를 불러오는 중...</p>
-</div>
-
-<div id="replyPreview" class="reply-preview" style="display:none">
-  <div class="reply-preview-content">
-    <div class="reply-preview-title">답장 대상</div>
-    <div id="replyPreviewText" class="reply-preview-text"></div>
+    <p class="sub">메시지를 불러오는 중...</p>
   </div>
 
-  <button type="button" id="cancelReply" class="reply-cancel">
-    ×
-  </button>
-</div>
+  <div id="replyPreview" class="reply-preview" style="display:none">
+    <div class="reply-preview-content">
+      <div class="reply-preview-title">답장 대상</div>
+      <div id="replyPreviewText" class="reply-preview-text"></div>
+    </div>
 
-<form id="chatForm">
+    <button type="button" id="cancelReply"
+      class="reply-cancel" aria-label="답장 취소">×</button>
+  </div>
+
+  <form id="chatForm">
 
     <input id="chatInput" maxlength="500"
       placeholder="메시지를 입력하세요." required>
@@ -676,7 +676,8 @@ import {
   query,
   orderBy,
   limit,
-  onSnapshot
+  onSnapshot,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 
@@ -700,67 +701,72 @@ const $ = id => document.getElementById(id);
 let mode = "login";
 let currentUser = null;
 let stopMessages = null;
+let selectedReply = null;
+let snapshotVersion = 0;
 
 const nameCache = new Map();
 const renderedMessages = new Map();
 
 
 function showNotice(message,target="notice"){
-  const box=$(target);
-  box.textContent=message;
-  box.style.display="block";
+  const box = $(target);
+  box.textContent = message;
+  box.style.display = "block";
 }
 
 function hideNotice(target="notice"){
-  $(target).style.display="none";
+  $(target).style.display = "none";
 }
 
 function usernameEmail(username){
-  return username+"@id.secret-portal-a9f61.firebaseapp.com";
+  return username + "@id.secret-portal-a9f61.firebaseapp.com";
 }
 
 
+/* 로그인 / 회원가입 화면 */
+
 function setMode(next){
 
-  mode=next;
+  mode = next;
 
-  const signup=mode==="signup";
+  const signup = mode === "signup";
 
   $("loginTab").classList.toggle("active",!signup);
   $("signupTab").classList.toggle("active",signup);
 
-  $("nicknameWrap").style.display=signup?"block":"none";
-  $("nickname").required=signup;
+  $("nicknameWrap").style.display = signup ? "block" : "none";
+  $("nickname").required = signup;
 
-  $("heading").textContent=signup
-    ?"Create account."
-    :"Welcome back.";
+  $("heading").textContent = signup
+    ? "Create account."
+    : "Welcome back.";
 
-  $("description").textContent=signup
-    ?"새 계정을 만들고 커뮤니티에 참여하세요."
-    :"로그인하여 커뮤니티에 참여하세요.";
+  $("description").textContent = signup
+    ? "새 계정을 만들고 커뮤니티에 참여하세요."
+    : "로그인하여 커뮤니티에 참여하세요.";
 
-  $("submitButton").textContent=signup
-    ?"회원가입"
-    :"로그인";
+  $("submitButton").textContent = signup
+    ? "회원가입"
+    : "로그인";
 
-  $("password").autocomplete=signup
-    ?"new-password"
-    :"current-password";
+  $("password").autocomplete = signup
+    ? "new-password"
+    : "current-password";
 
   hideNotice();
 }
-
 
 $("loginTab").addEventListener("click",()=>setMode("login"));
 $("signupTab").addEventListener("click",()=>setMode("signup"));
 
 
+/* 오류 메시지 */
+
 function readableError(error){
 
-  const code=error?.code||"";
+  const code = error?.code || "";
 
-  const messages={
+  const messages = {
     "auth/email-already-in-use":"이미 사용 중인 아이디입니다.",
     "auth/invalid-credential":"아이디 또는 비밀번호가 올바르지 않습니다.",
     "auth/weak-password":"비밀번호는 8자 이상으로 설정하세요.",
@@ -770,7 +776,7 @@ function readableError(error){
     "unavailable":"Firebase 서버에 연결할 수 없습니다."
   };
 
-  return messages[code]||error?.message||"알 수 없는 오류가 발생했습니다.";
+  return messages[code] || error?.message || "알 수 없는 오류가 발생했습니다.";
 }
 
 
@@ -778,16 +784,16 @@ function readableError(error){
 
 function createDefaultAvatar(){
 
-  const avatar=document.createElement("div");
-  avatar.className="default-avatar";
+  const avatar = document.createElement("div");
+  avatar.className = "default-avatar";
 
-  const svg=document.createElementNS(
+  const svg = document.createElementNS(
     "http://www.w3.org/2000/svg","svg"
   );
 
   svg.setAttribute("viewBox","0 0 100 100");
 
-  const head=document.createElementNS(
+  const head = document.createElementNS(
     "http://www.w3.org/2000/svg","circle"
   );
 
@@ -796,7 +802,7 @@ function createDefaultAvatar(){
   head.setAttribute("r","19");
   head.setAttribute("fill","#A6A6B0");
 
-  const body=document.createElementNS(
+  const body = document.createElementNS(
     "http://www.w3.org/2000/svg","path"
   );
 
@@ -821,44 +827,46 @@ $("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
   hideNotice();
 
-  const username=$("username").value.trim();
-  const password=$("password").value;
-  const nickname=$("nickname").value.trim();
+  const username = $("username").value.trim();
+  const password = $("password").value;
+  const nickname = $("nickname").value.trim();
 
   if(!/^[a-z0-9]{4,16}$/.test(username)){
     showNotice("아이디는 영문 소문자와 숫자만 사용하며 4~16자로 입력하세요.");
     return;
   }
 
-  if(password.length<8){
+  if(password.length < 8){
     showNotice("비밀번호는 8자 이상이어야 합니다.");
     return;
   }
 
-  if(mode==="signup"&&!nickname){
+  if(mode === "signup" && !nickname){
     showNotice("닉네임을 입력하세요.");
     return;
   }
 
-  const button=$("submitButton");
-  button.disabled=true;
+  const button = $("submitButton");
+  button.disabled = true;
 
   try{
 
-    if(mode==="signup"){
+    if(mode === "signup"){
 
-      const credential=await createUserWithEmailAndPassword(
-        auth,usernameEmail(username),password
+      const credential = await createUserWithEmailAndPassword(
+        auth,
+        usernameEmail(username),
+        password
       );
 
       try{
 
         await runTransaction(db,async transaction=>{
 
-          const usernameRef=doc(db,"usernames",username);
-          const userRef=doc(db,"users",credential.user.uid);
+          const usernameRef = doc(db,"usernames",username);
+          const userRef = doc(db,"users",credential.user.uid);
 
-          const existing=await transaction.get(usernameRef);
+          const existing = await transaction.get(usernameRef);
 
           if(existing.exists()){
             throw new Error("DUPLICATE_USERNAME");
@@ -890,14 +898,16 @@ $("authForm").addEventListener("submit",async event=>{
     }else{
 
       await signInWithEmailAndPassword(
-        auth,usernameEmail(username),password
+        auth,
+        usernameEmail(username),
+        password
       );
 
     }
 
   }catch(error){
 
-    if(error.message==="DUPLICATE_USERNAME"){
+    if(error.message === "DUPLICATE_USERNAME"){
       showNotice("이미 사용 중인 아이디입니다. 다른 아이디를 선택하세요.");
     }else{
       showNotice(readableError(error));
@@ -905,7 +915,7 @@ $("authForm").addEventListener("submit",async event=>{
 
   }finally{
 
-    button.disabled=false;
+    button.disabled = false;
 
   }
 
@@ -935,11 +945,11 @@ async function getNickname(uid){
 
   try{
 
-    const snapshot=await getDoc(doc(db,"users",uid));
+    const snapshot = await getDoc(doc(db,"users",uid));
 
-    const nickname=snapshot.exists()
-      ?snapshot.data().nickname
-      :"회원";
+    const nickname = snapshot.exists()
+      ? snapshot.data().nickname
+      : "회원";
 
     nameCache.set(uid,nickname);
 
@@ -954,48 +964,182 @@ async function getNickname(uid){
 }
 
 
+/* 답장 선택 및 취소 */
+
+function clearReply(){
+
+  selectedReply = null;
+
+  $("replyPreview").style.display = "none";
+  $("replyPreviewText").textContent = "";
+
+}
+
+$("cancelReply").addEventListener("click",clearReply);
+
+
+function selectReply(messageId,data,nickname){
+
+  if(data.deleted === true){
+    showNotice("삭제된 메시지에는 답장할 수 없습니다.","chatNotice");
+    return;
+  }
+
+  selectedReply = {
+    messageId:messageId,
+    uid:data.uid,
+    nickname:nickname,
+    text:data.text,
+    deleted:false
+  };
+
+  $("replyPreviewText").textContent = nickname + ": " + data.text;
+  $("replyPreview").style.display = "flex";
+
+  $("chatInput").focus();
+
+}
+
+
 /* 메시지 말풍선 생성 */
 
-async function createMessage(messageDoc){
+async function createMessage(messageDoc,animate=true){
 
-  const data=messageDoc.data();
+  const data = messageDoc.data();
 
-  const isOwn=data.uid===currentUser?.uid;
+  const isOwn = data.uid === currentUser?.uid;
+  const isDeleted = data.deleted === true;
 
-  const row=document.createElement("div");
+  const row = document.createElement("div");
 
-  row.className="message-row "+(isOwn?"own":"other");
+  row.className = "message-row " + (isOwn ? "own" : "other");
+  row.dataset.messageId = messageDoc.id;
 
-  row.dataset.messageId=messageDoc.id;
+  const content = document.createElement("div");
+  content.className = "message-content";
 
-  const content=document.createElement("div");
-  content.className="message-content";
+  const nickname = await getNickname(data.uid);
 
   if(!isOwn){
 
-    const avatar=createDefaultAvatar();
+    row.append(createDefaultAvatar());
 
-    row.append(avatar);
+    const name = document.createElement("div");
+    name.className = "message-user";
+    name.textContent = nickname;
 
-    const nickname=document.createElement("div");
-    nickname.className="message-user";
-    nickname.textContent=await getNickname(data.uid);
-
-    content.append(nickname);
+    content.append(name);
 
   }
 
-  const bubble=document.createElement("div");
+  /* 답장 원본 표시 */
 
-  bubble.className="message-bubble";
-  bubble.textContent=data.text||"";
+  if(data.replyTo && typeof data.replyTo === "object"){
+
+    const quote = document.createElement("div");
+    quote.className = "reply-quote";
+
+    const quoteName = document.createElement("div");
+    quoteName.className = "reply-quote-name";
+    quoteName.textContent = (data.replyTo.nickname || "회원") + "에게 답장";
+
+    const quoteText = document.createElement("div");
+    quoteText.className = "reply-quote-text";
+
+    quoteText.textContent = data.replyTo.deleted === true
+      ? "삭제된 메시지입니다."
+      : (data.replyTo.text || "");
+
+    quote.append(quoteName,quoteText);
+    content.append(quote);
+
+  }
+
+  /* 메시지 내용 */
+
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+
+  if(isDeleted){
+
+    bubble.textContent = "삭제된 메시지입니다.";
+    bubble.classList.add("deleted");
+
+  }else{
+
+    bubble.textContent = data.text || "";
+
+  }
 
   content.append(bubble);
+
+  /* 답장 및 삭제 버튼 */
+
+  const actions = document.createElement("div");
+  actions.className = "message-actions";
+
+  if(!isDeleted){
+
+    const replyButton = document.createElement("button");
+
+    replyButton.type = "button";
+    replyButton.className = "message-action";
+    replyButton.textContent = "답장";
+
+    replyButton.addEventListener("click",()=>{
+      selectReply(messageDoc.id,data,nickname);
+    });
+
+    actions.append(replyButton);
+
+    if(isOwn){
+
+      const deleteButton = document.createElement("button");
+
+      deleteButton.type = "button";
+      deleteButton.className = "message-action delete";
+      deleteButton.textContent = "삭제";
+
+      deleteButton.addEventListener("click",async()=>{
+
+        if(!confirm("이 메시지를 삭제할까요? 다른 사용자에게도 삭제된 메시지로 표시됩니다.")){
+          return;
+        }
+
+        deleteButton.disabled = true;
+
+        try{
+
+          await updateDoc(doc(db,"messages",messageDoc.id),{
+            deleted:true,
+            deletedBy:currentUser.uid,
+            deletedAt:serverTimestamp()
+          });
+
+        }catch(error){
+
+          showNotice(readableError(error),"chatNotice");
+          deleteButton.disabled = false;
+
+        }
+
+      });
+
+      actions.append(deleteButton);
+
+    }
+
+  }
+
+  content.append(actions);
   row.append(content);
 
-  row.classList.add("message-enter");
+  if(animate){
+    row.classList.add("message-enter");
+  }
 
   return row;
+
 }
 
 
@@ -1005,103 +1149,112 @@ function startChat(){
 
   if(stopMessages){
     stopMessages();
+    stopMessages = null;
   }
 
   renderedMessages.clear();
-
   $("messages").replaceChildren();
 
-  const messagesQuery=query(
+  const messagesQuery = query(
     collection(db,"messages"),
     orderBy("createdAt","desc"),
     limit(50)
   );
 
-  let firstSnapshot=true;
+  let firstSnapshot = true;
+  let renderVersion = 0;
 
-  stopMessages=onSnapshot(
+  stopMessages = onSnapshot(
     messagesQuery,
 
     async snapshot=>{
 
-      const container=$("messages");
+      const thisRender = ++renderVersion;
+      const container = $("messages");
 
-      const docs=snapshot.docs.slice().reverse();
+      const docs = snapshot.docs.slice().reverse();
 
-      const existingIds=new Set(
-        docs.map(messageDoc=>messageDoc.id)
-      );
+      const oldIds = new Set(renderedMessages.keys());
+      const nextMap = new Map();
 
-      /* 삭제된 메시지 정리 */
+      const fragment = document.createDocumentFragment();
 
-      for(const [id,element] of renderedMessages){
+      let hasNew = false;
 
-        if(!existingIds.has(id)){
-          element.remove();
-          renderedMessages.delete(id);
+      for(const messageDoc of docs){
+
+        const isNew = !oldIds.has(messageDoc.id);
+
+        if(isNew){
+          hasNew = true;
         }
+
+        const element = await createMessage(
+          messageDoc,
+          isNew && !firstSnapshot
+        );
+
+        if(thisRender !== renderVersion){
+          return;
+        }
+
+        nextMap.set(messageDoc.id,element);
+        fragment.append(element);
 
       }
 
-      /* 처음 불러올 때는 시간순으로 표시 */
+      if(thisRender !== renderVersion){
+        return;
+      }
 
-      if(firstSnapshot){
+      /* 선택한 답장 대상이 삭제되었는지 확인 */
 
-        firstSnapshot=false;
+      if(selectedReply){
 
-        const fragment=document.createDocumentFragment();
+        const selectedDoc = docs.find(
+          item=>item.id === selectedReply.messageId
+        );
 
-        for(const messageDoc of docs){
+        if(selectedDoc && selectedDoc.data().deleted === true){
 
-          if(renderedMessages.has(messageDoc.id)){
-            continue;
-          }
+          selectedReply = null;
 
-          const element=await createMessage(messageDoc);
-
-          renderedMessages.set(messageDoc.id,element);
-
-          fragment.append(element);
-
-        }
-
-        container.append(fragment);
-
-      }else{
-
-        /* 이후에는 새로 도착한 메시지만 추가 */
-
-        for(const messageDoc of docs){
-
-          if(renderedMessages.has(messageDoc.id)){
-            continue;
-          }
-
-          const element=await createMessage(messageDoc);
-
-          renderedMessages.set(messageDoc.id,element);
-
-          container.append(element);
+          $("replyPreviewText").textContent = "삭제된 메시지입니다.";
+          $("replyPreview").style.display = "flex";
 
         }
 
       }
 
-      if(renderedMessages.size===0){
+      container.replaceChildren(fragment);
 
-        const empty=document.createElement("p");
+      renderedMessages.clear();
 
-        empty.className="sub";
-        empty.textContent="아직 메시지가 없습니다. 첫 메시지를 작성해 보세요.";
+      for(const [id,element] of nextMap){
+        renderedMessages.set(id,element);
+      }
+
+      if(docs.length === 0){
+
+        const empty = document.createElement("p");
+
+        empty.className = "sub";
+        empty.textContent = "아직 메시지가 없습니다. 첫 메시지를 작성해 보세요.";
 
         container.append(empty);
 
       }
 
-      container.scrollTo({
-        top:container.scrollHeight,
-        behavior:"smooth"
-      });
+      if(firstSnapshot || hasNew){
+
+        container.scrollTo({
+          top:container.scrollHeight,
+          behavior:firstSnapshot ? "auto" : "smooth"
+        });
+
+      }
+
+      firstSnapshot = false;
 
     },
 
@@ -1120,26 +1273,49 @@ $("chatForm").addEventListener("submit",async event=>{
 
   event.preventDefault();
 
-  if(!currentUser)return;
+  if(!currentUser){
+    return;
+  }
 
-  const input=$("chatInput");
-  const text=input.value.trim();
+  const input = $("chatInput");
+  const text = input.value.trim();
 
-  if(!text||text.length>500)return;
+  if(!text || text.length > 500){
+    return;
+  }
 
-  const button=$("chatForm").querySelector("button");
-
-  button.disabled=true;
+  const button = $("chatForm").querySelector("button");
+  button.disabled = true;
 
   try{
 
-    await addDoc(collection(db,"messages"),{
+    const messageData = {
       uid:currentUser.uid,
       text:text,
-      createdAt:serverTimestamp()
-    });
+      createdAt:serverTimestamp(),
+      deleted:false
+    };
 
-    input.value="";
+    if(selectedReply){
+
+      messageData.replyTo = {
+        messageId:selectedReply.messageId,
+        uid:selectedReply.uid,
+        nickname:selectedReply.nickname,
+        text:selectedReply.text,
+        deleted:selectedReply.deleted === true
+      };
+
+    }
+
+    await addDoc(
+      collection(db,"messages"),
+      messageData
+    );
+
+    input.value = "";
+    clearReply();
+
     hideNotice("chatNotice");
 
   }catch(error){
@@ -1148,7 +1324,7 @@ $("chatForm").addEventListener("submit",async event=>{
 
   }finally{
 
-    button.disabled=false;
+    button.disabled = false;
     input.focus();
 
   }
@@ -1160,23 +1336,24 @@ $("chatForm").addEventListener("submit",async event=>{
 
 onAuthStateChanged(auth,async user=>{
 
-  currentUser=user;
+  currentUser = user;
 
   if(user){
 
-    $("authScreen").style.display="none";
-    $("chatScreen").style.display="block";
+    $("authScreen").style.display = "none";
+    $("chatScreen").style.display = "block";
 
     try{
 
-      const profile=await getDoc(
+      const profile = await getDoc(
         doc(db,"users",user.uid)
       );
 
-      $("welcomeText").textContent=profile.exists()
-        ?profile.data().nickname+"님, 환영합니다."
-        :"로그인되었습니다.";
+      $("welcomeText").textContent = profile.exists()
+        ? profile.data().nickname + "님, 환영합니다."
+        : "로그인되었습니다.";
 
+      clearReply();
       startChat();
 
     }catch(error){
@@ -1187,18 +1364,22 @@ onAuthStateChanged(auth,async user=>{
 
   }else{
 
+    snapshotVersion++;
+
     if(stopMessages){
       stopMessages();
-      stopMessages=null;
+      stopMessages = null;
     }
 
     renderedMessages.clear();
     nameCache.clear();
 
+    clearReply();
+
     $("messages").replaceChildren();
 
-    $("chatScreen").style.display="none";
-    $("authScreen").style.display="block";
+    $("chatScreen").style.display = "none";
+    $("authScreen").style.display = "block";
 
   }
 
@@ -1217,11 +1398,11 @@ onAuthStateChanged(auth,async user=>{
     if(isSix(event))pressed.add("6");
     if(isNine(event))pressed.add("9");
 
-    if(pressed.has("6")&&pressed.has("9")&&!opened){
+    if(pressed.has("6") && pressed.has("9") && !opened){
 
-      opened=true;
+      opened = true;
 
-      const tab=window.open("about:blank","_blank");
+      const tab = window.open("about:blank","_blank");
 
       if(!tab){
 
@@ -1245,8 +1426,8 @@ onAuthStateChanged(auth,async user=>{
     if(isSix(event))pressed.delete("6");
     if(isNine(event))pressed.delete("9");
 
-    if(!pressed.has("6")||!pressed.has("9")){
-      opened=false;
+    if(!pressed.has("6") || !pressed.has("9")){
+      opened = false;
     }
 
   });
@@ -1254,7 +1435,7 @@ onAuthStateChanged(auth,async user=>{
 
   window.addEventListener("blur",()=>{
     pressed.clear();
-    opened=false;
+    opened = false;
   });
 
 })();
