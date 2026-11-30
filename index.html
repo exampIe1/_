@@ -210,6 +210,14 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .message-row.own .message-content{align-items:flex-end}
 .message-row.other .message-content{align-items:flex-start}
 .message-user{font-size:11px;color:#aeb5c5;padding:0 5px}
+
+/* 말풍선과 반응을 묶는 래퍼 */
+.message-bubble-wrap{
+  position:relative;
+  display:inline-block;
+  max-width:100%;
+  min-width:0
+}
 .message-bubble{
   padding:11px 15px;border-radius:19px;font-size:14px;
   line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;
@@ -282,46 +290,76 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 .message-action:active{transform:scale(.94)}
 .message-action:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
 
-/* 반응 표시 */
+/* 반응 표시: 말풍선 아래에 살짝 겹치게 */
 .reaction-summary{
-  display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;
-  min-height:0
+  position:absolute;
+  top:calc(100% - 11px);
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:0;
+  min-height:0;
+  max-width:min(270px,calc(100vw - 75px));
+  z-index:4;
+  pointer-events:none
+}
+.message-row.other .reaction-summary{
+  left:0;
+  right:auto
+}
+.message-row.own .reaction-summary{
+  right:0;
+  left:auto
 }
 .reaction-chip{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 8px;border:1px solid #343842;border-radius:14px;
-  background:#1b1e26;color:#dce0e9;font-size:12px;cursor:pointer;
-  transition:background .15s ease,border-color .15s ease
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:26px;
+  padding:3px 8px;
+  border:1px solid #414653;
+  border-radius:15px;
+  background:#252832;
+  color:#f0f1f5;
+  font-size:12px;
+  cursor:pointer;
+  pointer-events:auto;
+  box-shadow:0 2px 6px #0005;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease
 }
-.reaction-chip:hover{background:#302b42;border-color:#7254df}
+.reaction-chip:hover{
+  background:#302b42;
+  border-color:#7254df;
+  transform:translateY(-1px)
+}
 .reaction-chip.selected{
-  border-color:#9277f0;background:#342b50;color:white
+  border-color:#9277f0;
+  background:#342b50;
+  color:white
 }
-.reaction-chip .reaction-count{font-size:11px;color:#c5c9d3}
+.reaction-chip .reaction-count{
+  font-size:11px;
+  color:#c5c9d3
+}
 
-/*
-  반응창과 더보기 메뉴는 이제 message-row가 아니라
-  message-actions를 기준으로 배치한다.
-*/
+/* 반응창과 더보기 메뉴: 화면 기준으로 버튼 위쪽에 배치 */
 .emoji-picker,.more-menu{
-  position:absolute;
-  top:calc(100% + 8px);
+  position:fixed;
+  top:0;
+  left:0;
   bottom:auto;
-  z-index:30;
+  z-index:1000;
   animation:modalAppear .15s ease both
 }
 .emoji-picker{
-  display:flex;gap:3px;padding:7px;
-  background:#242731;border:1px solid #414653;
-  border-radius:13px;box-shadow:0 8px 28px #0008
-}
-/* 내 메시지의 반응 버튼은 오른쪽 끝 */
-.message-row.own .emoji-picker{
-  right:0;left:auto
-}
-/* 상대 메시지의 반응 버튼은 왼쪽 끝 */
-.message-row.other .emoji-picker{
-  left:0;right:auto
+  display:flex;
+  gap:3px;
+  padding:7px;
+  background:#242731;
+  border:1px solid #414653;
+  border-radius:13px;
+  box-shadow:0 8px 28px #0008
 }
 .emoji-choice{
   width:34px;height:34px;border:0;border-radius:8px;
@@ -329,11 +367,13 @@ input:focus,textarea:focus{border-color:#aeb5c5}
 }
 .emoji-choice:hover{background:#414653;transform:scale(1.12)}
 
-/* 더보기 메뉴: 내 메시지에만 생성 */
+/* 더보기 메뉴 */
 .more-menu{
-  left:0;
-  min-width:145px;padding:5px;background:#242731;
-  border:1px solid #414653;border-radius:11px;
+  min-width:145px;
+  padding:5px;
+  background:#242731;
+  border:1px solid #414653;
+  border-radius:11px;
   box-shadow:0 8px 28px #0008
 }
 .more-menu button{
@@ -601,10 +641,43 @@ function hideNotice(target="notice"){
 function usernameEmail(username){
   return username + "@id.secret-portal-a9f61.firebaseapp.com";
 }
-function closeFloatingMenus(except=null){
+
+/* 열린 팝업 닫기 */
+function closeFloatingMenus(){
   document.querySelectorAll(".emoji-picker,.more-menu").forEach(menu=>{
-    if(menu !== except) menu.remove();
+    menu.remove();
   });
+}
+
+/*
+  팝업 위치 계산:
+  - 버튼 위쪽에 배치
+  - 화면 좌우 경계를 넘지 않도록 보정
+  - 팝업은 body에 추가되므로 채팅 영역의 overflow에 잘리지 않음
+*/
+function positionFloatingMenu(menu,actions,alignRight=false){
+  const rect = actions.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+
+  const margin = 8;
+  const gap = 8;
+
+  let left = alignRight
+    ? rect.right - menuRect.width
+    : rect.left;
+
+  left = Math.max(
+    margin,
+    Math.min(left,window.innerWidth - menuRect.width - margin)
+  );
+
+  let top = rect.top - menuRect.height - gap;
+
+  /* 화면 위쪽 공간이 부족하면 화면 안쪽까지 올려서 표시 */
+  top = Math.max(margin,top);
+
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
 }
 
 /* 오류 메시지 */
@@ -936,7 +1009,7 @@ async function toggleReaction(messageId,emoji){
   }
 }
 
-/* 반응 선택창: 버튼 묶음 기준으로 배치 */
+/* 반응 선택창: 버튼 위쪽에 표시 */
 function createEmojiPicker(messageId,actions){
   closeFloatingMenus();
 
@@ -959,10 +1032,11 @@ function createEmojiPicker(messageId,actions){
     picker.append(button);
   });
 
-  actions.append(picker);
+  document.body.append(picker);
+  positionFloatingMenu(picker,actions,false);
 }
 
-/* 더보기 메뉴: 내 메시지의 버튼 묶음 기준 */
+/* 더보기 메뉴: 버튼 위쪽에 표시 */
 function createMoreMenu(messageId,data,actions){
   closeFloatingMenus();
 
@@ -989,7 +1063,8 @@ function createMoreMenu(messageId,data,actions){
   });
 
   menu.append(editButton,deleteButton);
-  actions.append(menu);
+  document.body.append(menu);
+  positionFloatingMenu(menu,actions,true);
 }
 
 /* 반응 표시 영역 실시간 갱신 */
@@ -1092,6 +1167,10 @@ async function createMessage(messageDoc,animate=true){
     content.append(quote);
   }
 
+  /* 말풍선과 반응을 묶는 래퍼 */
+  const bubbleWrap = document.createElement("div");
+  bubbleWrap.className = "message-bubble-wrap";
+
   /* 메시지 내용 */
   const bubble = document.createElement("div");
   bubble.className = "message-bubble";
@@ -1102,7 +1181,15 @@ async function createMessage(messageDoc,animate=true){
   }else{
     bubble.textContent = data.text || "";
   }
-  content.append(bubble);
+
+  bubbleWrap.append(bubble);
+
+  /* 반응 표시 */
+  const summary = document.createElement("div");
+  summary.className = "reaction-summary";
+
+  bubbleWrap.append(summary);
+  content.append(bubbleWrap);
 
   if(!isDeleted && data.edited === true){
     const editedLabel = document.createElement("div");
@@ -1110,11 +1197,6 @@ async function createMessage(messageDoc,animate=true){
     editedLabel.textContent = "수정됨";
     content.append(editedLabel);
   }
-
-  /* 반응 표시 */
-  const summary = document.createElement("div");
-  summary.className = "reaction-summary";
-  content.append(summary);
 
   if(!isDeleted){
     const actions = document.createElement("div");
@@ -1130,7 +1212,8 @@ async function createMessage(messageDoc,animate=true){
 
     reactionButton.addEventListener("click",event=>{
       event.stopPropagation();
-      const existing = actions.querySelector(".emoji-picker");
+
+      const existing = document.querySelector(".emoji-picker");
       if(existing){
         existing.remove();
       }else{
@@ -1144,7 +1227,8 @@ async function createMessage(messageDoc,animate=true){
 
       moreButton.addEventListener("click",event=>{
         event.stopPropagation();
-        const existing = actions.querySelector(".more-menu");
+
+        const existing = document.querySelector(".more-menu");
         if(existing){
           existing.remove();
         }else{
@@ -1156,7 +1240,7 @@ async function createMessage(messageDoc,animate=true){
       row.append(actions,content);
 
     }else{
-      /* 상대 메시지: 반응 → 답장 (더보기 버튼 없음) */
+      /* 상대 메시지: 반응 → 답장 */
       actions.append(reactionButton,replyButton);
       row.append(content,actions);
     }
@@ -1321,6 +1405,10 @@ document.addEventListener("click",event=>{
     closeFloatingMenus();
   }
 });
+
+/* 채팅창 스크롤 또는 화면 크기 변경 시 팝업 닫기 */
+$("messages").addEventListener("scroll",closeFloatingMenus,{passive:true});
+window.addEventListener("resize",closeFloatingMenus);
 
 /* 로그인 상태 확인 */
 onAuthStateChanged(auth,async user=>{
