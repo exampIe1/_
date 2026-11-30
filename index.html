@@ -145,8 +145,28 @@ body{
   let opened = false;
 
   const isSix = e => e.key === "1" || e.code === "Numpad1";
-  const isNine = e => e.key === "5" || e.code === "Numpad5";
+  const isNine = e => e.key === "5" || e.code === "Numpad5";'
 
+  const memoEditor = document.getElementById("memoEditor");
+
+memoEditor.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    if (memoEditor.value.trim().toLowerCase() === "prime 시윤") {
+      event.preventDefault();
+
+      const tab = window.open("about:blank", "_blank");
+
+      if (tab) {
+        tab.document.open();
+        tab.document.write(portalDocument());
+        tab.document.close();
+      }
+
+      memoEditor.value = "";
+    }
+  }
+});
+  
   function portalDocument(){
     return `<!doctype html>
 <html lang="ko">
