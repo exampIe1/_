@@ -6,189 +6,129 @@
   <meta name="theme-color" content="#f4f6fb">
   <title>My Homepage</title>
   <style>
-    :root {
-      color-scheme: light;
-      --ink: #182033;
-      --muted: #68738a;
-      --line: #e4e8f0;
-      --accent: #4258d0;
-      --surface: #ffffff;
-      --bg: #f4f6fb;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    header {
-      height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 clamp(20px, 6vw, 84px);
-      background: rgba(255,255,255,.86);
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { font-size: 17px; font-weight: 750; letter-spacing: -.03em; }
-    .status { color: var(--muted); font-size: 13px; }
-    main {
-      width: min(1080px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: clamp(72px, 13vh, 140px) 0 80px;
-    }
-    .eyebrow {
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 750;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    h1 {
-      margin: 18px 0 14px;
-      font-size: clamp(42px, 7vw, 76px);
-      line-height: 1.04;
-      letter-spacing: -.065em;
-    }
-    .intro {
-      max-width: 560px;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.8;
-    }
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 54px;
-    }
-    .tile {
-      min-height: 148px;
-      padding: 22px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-    }
-    .tile-number { color: var(--accent); font-size: 12px; font-weight: 750; }
-    .tile h2 { margin: 22px 0 7px; font-size: 18px; letter-spacing: -.03em; }
-    .tile p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-    footer {
-      width: min(1080px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 22px 0 34px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 12px;
-    }
-    @media (max-width: 680px) {
-      .tiles { grid-template-columns: 1fr; }
-      .tile { min-height: 120px; }
-      .tile h2 { margin-top: 14px; }
-    }
+    :root{--ink:#182033;--muted:#68738a;--line:#e4e8f0;--accent:#4258d0;--surface:#fff;--bg:#f4f6fb}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,6vw,84px);background:rgba(255,255,255,.86);border-bottom:1px solid var(--line)}
+    .brand{font-size:17px;font-weight:750;letter-spacing:-.03em}.status{color:var(--muted);font-size:13px}
+    main{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:clamp(72px,13vh,140px) 0 80px}
+    .eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:18px 0 14px;font-size:clamp(42px,7vw,76px);line-height:1.04;letter-spacing:-.065em}
+    .intro{max-width:560px;color:var(--muted);font-size:16px;line-height:1.8}
+    .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:54px}
+    .tile{min-height:148px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+    .tile-number{color:var(--accent);font-size:12px;font-weight:750}.tile h2{margin:22px 0 7px;font-size:18px;letter-spacing:-.03em}
+    .tile p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    footer{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:22px 0 34px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+    @media(max-width:680px){.tiles{grid-template-columns:1fr}.tile{min-height:120px}.tile h2{margin-top:14px}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">MY HOMEPAGE</div>
-    <div class="status">Welcome</div>
-  </header>
-
+  <header><div class="brand">MY HOMEPAGE</div><div class="status">Welcome</div></header>
   <main>
     <div class="eyebrow">A PLACE OF YOUR OWN</div>
     <h1>Make yourself<br>at home.</h1>
-    <p class="intro">
-      나만의 홈페이지에 오신 것을 환영합니다.
-      이 화면은 첫 번째 홈페이지의 기본 디자인입니다.
-    </p>
-
+    <p class="intro">나만의 홈페이지에 오신 것을 환영합니다. 이 화면은 첫 번째 홈페이지입니다.</p>
     <section class="tiles" aria-label="홈페이지 메뉴">
-      <article class="tile">
-        <div class="tile-number">01</div>
-        <h2>About</h2>
-        <p>이 공간에 대한 소개를 추가할 수 있습니다.</p>
-      </article>
-      <article class="tile">
-        <div class="tile-number">02</div>
-        <h2>Updates</h2>
-        <p>새로운 소식이나 공지사항을 표시할 수 있습니다.</p>
-      </article>
-      <article class="tile">
-        <div class="tile-number">03</div>
-        <h2>Links</h2>
-        <p>자주 사용하는 페이지를 연결할 수 있습니다.</p>
-      </article>
+      <article class="tile"><div class="tile-number">01</div><h2>About</h2><p>이 공간에 대한 소개를 추가할 수 있습니다.</p></article>
+      <article class="tile"><div class="tile-number">02</div><h2>Updates</h2><p>새로운 소식이나 공지사항을 표시할 수 있습니다.</p></article>
+      <article class="tile"><div class="tile-number">03</div><h2>Links</h2><p>자주 사용하는 페이지를 연결할 수 있습니다.</p></article>
     </section>
   </main>
-
   <footer>© My Homepage</footer>
 
-  <script>
-    // 6과 9를 누르고 있는 동안 두 키가 동시에 눌리면 새 탭을 엽니다.
-    const pressedKeys = new Set();
-    let portalOpened = false;
+<script>
+(() => {
+  const pressed = new Set();
+  let opened = false;
+  const isSix = e => e.key === "6" || e.code === "Numpad6";
+  const isNine = e => e.key === "9" || e.code === "Numpad9";
 
-    function isSix(key) {
-      return key === "6" || key === "Numpad6";
-    }
-    function isNine(key) {
-      return key === "9" || key === "Numpad9";
-    }
+  function portalDocument() {
+    return `<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c0f"><title>PORTAL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b0c0f;color:#f3f4f6;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.top{height:72px;border-bottom:1px solid #24262c;display:flex;align-items:center;justify-content:space-between;padding:0 6vw}
+.logo{font-size:16px;font-weight:850;letter-spacing:.18em}.top-note{font-size:12px;color:#777d89;letter-spacing:.08em}
+main{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:36px 18px}
+.panel{width:min(420px,100%);padding:36px;border:1px solid #292c34;background:#111318;border-radius:18px;box-shadow:0 24px 80px #0008}
+.kicker{font-size:11px;letter-spacing:.2em;color:#9298a6;font-weight:750}
+h1{font-size:32px;letter-spacing:-.05em;margin:12px 0 8px}.sub{color:#8e94a1;font-size:13px;line-height:1.7;margin:0 0 28px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0b0c0f;padding:4px;border-radius:10px;margin-bottom:24px}
+.tab{border:0;border-radius:7px;background:transparent;color:#858b98;padding:11px;font-size:13px;cursor:pointer}
+.tab.active{background:#292d37;color:#fff}
+label{display:block;color:#c7cbd3;font-size:12px;margin:16px 0 8px}
+input{width:100%;border:1px solid #30343e;background:#0c0e12;color:#fff;border-radius:9px;padding:13px 14px;font-size:14px;outline:none}
+input:focus{border-color:#8b96ff;box-shadow:0 0 0 3px #7784ff20}
+.primary{width:100%;border:0;border-radius:9px;background:#e9ebf2;color:#11131a;padding:14px;font-size:14px;font-weight:750;margin-top:24px;cursor:pointer}
+.primary:hover{background:#fff}.hint{font-size:11px;line-height:1.6;color:#737987;margin:18px 0 0;text-align:center}
+.notice{display:none;margin-top:16px;padding:11px 12px;border:1px solid #4a3e25;background:#211b10;color:#e5c98e;border-radius:8px;font-size:12px;line-height:1.6}
+@media(max-width:480px){.panel{padding:27px 22px}}
+</style></head><body>
+<header class="top"><div class="logo">PORTAL<span style="color:#858bff">.</span></div><div class="top-note">PRIVATE COMMUNITY</div></header>
+<main><section class="panel">
+<div class="kicker">MEMBER ACCESS</div><h1 id="heading">Welcome back.</h1>
+<p class="sub" id="description">로그인하여 커뮤니티에 참여하세요.</p>
+<div class="tabs"><button class="tab active" id="loginTab" type="button">로그인</button><button class="tab" id="signupTab" type="button">회원가입</button></div>
+<form id="authForm">
+<div id="nicknameWrap" style="display:none"><label for="nickname">닉네임</label><input id="nickname" name="nickname" maxlength="20" autocomplete="nickname" placeholder="사용할 닉네임"></div>
+<label for="email">이메일</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label for="password">비밀번호</label><input id="password" name="password" type="password" minlength="8" autocomplete="current-password" placeholder="8자 이상" required>
+<button class="primary" id="submitButton" type="submit">로그인</button>
+</form>
+<div class="notice" id="notice" role="status">화면 디자인 단계입니다. 실제 계정 생성과 로그인은 Firebase 연결 후 활성화됩니다.</div>
+<p class="hint">계정 정보는 다른 사람과 공유하지 마세요.</p>
+</section></main>
+<script>
+(() => {
+ let mode = "login";
+ const loginTab=document.getElementById("loginTab"), signupTab=document.getElementById("signupTab");
+ const heading=document.getElementById("heading"), description=document.getElementById("description");
+ const nicknameWrap=document.getElementById("nicknameWrap"), nickname=document.getElementById("nickname");
+ const password=document.getElementById("password"), submit=document.getElementById("submitButton");
+ const notice=document.getElementById("notice"), form=document.getElementById("authForm");
+ function setMode(next){
+   mode=next; const signup=mode==="signup";
+   loginTab.classList.toggle("active",!signup); signupTab.classList.toggle("active",signup);
+   nicknameWrap.style.display=signup?"block":"none"; nickname.required=signup;
+   heading.textContent=signup?"Create account.":"Welcome back.";
+   description.textContent=signup?"새 계정을 만들고 커뮤니티에 참여하세요.":"로그인하여 커뮤니티에 참여하세요.";
+   submit.textContent=signup?"회원가입":"로그인";
+   password.autocomplete=signup?"new-password":"current-password";
+   notice.style.display="none";
+ }
+ loginTab.addEventListener("click",()=>setMode("login"));
+ signupTab.addEventListener("click",()=>setMode("signup"));
+ form.addEventListener("submit",e=>{e.preventDefault();notice.style.display="block";});
+})();
+<\/script></body></html>`;
+  }
 
-    window.addEventListener("keydown", (event) => {
-      if (isSix(event.key)) pressedKeys.add("6");
-      if (isNine(event.key)) pressedKeys.add("9");
-
-      if (pressedKeys.has("6") && pressedKeys.has("9") && !portalOpened) {
-        portalOpened = true;
-
-        // 현재는 연결 테스트용 임시 화면입니다. 다음 단계에서 실제 포털로 교체합니다.
-        const portalTab = window.open("about:blank", "_blank");
-        if (portalTab) {
-          portalTab.document.open();
-          portalTab.document.write(`<!doctype html>
-            <html lang="ko">
-            <head>
-              <meta charset="utf-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1">
-              <title>Portal</title>
-              <style>
-                body {
-                  margin: 0; min-height: 100vh; display: grid; place-items: center;
-                  background: #101114; color: #f5f5f5;
-                  font-family: system-ui, sans-serif; text-align: center;
-                }
-                h1 { font-size: clamp(28px, 5vw, 48px); letter-spacing: .08em; }
-                p { color: #9da0a8; }
-              </style>
-            </head>
-            <body>
-              <main>
-                <h1>PORTAL</h1>
-                <p>비밀 포털 연결 준비 중입니다.</p>
-              </main>
-            </body>
-            </html>`);
-          portalTab.document.close();
-        } else {
-          alert("새 탭이 차단되었습니다. 브라우저에서 팝업을 허용한 뒤 다시 시도해 주세요.");
-        }
+  window.addEventListener("keydown", event => {
+    if (isSix(event)) pressed.add("6");
+    if (isNine(event)) pressed.add("9");
+    if (pressed.has("6") && pressed.has("9") && !opened) {
+      opened = true;
+      const tab = window.open("about:blank", "_blank");
+      if (!tab) {
+        alert("새 탭이 차단되었습니다. 브라우저의 팝업 허용 설정을 확인해 주세요.");
+        return;
       }
-    });
-
-    window.addEventListener("keyup", (event) => {
-      if (isSix(event.key)) pressedKeys.delete("6");
-      if (isNine(event.key)) pressedKeys.delete("9");
-      if (!pressedKeys.has("6") || !pressedKeys.has("9")) {
-        portalOpened = false;
-      }
-    });
-
-    window.addEventListener("blur", () => {
-      pressedKeys.clear();
-      portalOpened = false;
-    });
-  </script>
+      tab.document.open();
+      tab.document.write(portalDocument());
+      tab.document.close();
+    }
+  });
+  window.addEventListener("keyup", event => {
+    if (isSix(event)) pressed.delete("6");
+    if (isNine(event)) pressed.delete("9");
+    if (!pressed.has("6") || !pressed.has("9")) opened = false;
+  });
+  window.addEventListener("blur", () => { pressed.clear(); opened = false; });
+})();
+</script>
 </body>
 </html>
