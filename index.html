@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ko">
 <head>
@@ -1353,23 +1354,29 @@ function createIconButton(type,label){
 async function toggleReaction(messageId,emoji){
   if(!currentUser) return;
 
+  const uid = currentUser.uid;
+
   const reactionRef = doc(
-    db,"messages",messageId,"reactions",currentUser.uid
+    db,"messages",messageId,"reactions",uid
   );
 
   try{
-    const existing = await getDoc(reactionRef);
+    await runTransaction(db,async transaction=>{
+      const existing = await transaction.get(reactionRef);
 
-    if(existing.exists() && existing.data().emoji === emoji){
-      await deleteDoc(reactionRef);
-    }else{
-      await setDoc(reactionRef,{
-        uid:currentUser.uid,
-        emoji,
-        createdAt:serverTimestamp()
-      });
-    }
+      if(existing.exists() && existing.data().emoji === emoji){
+        transaction.delete(reactionRef);
+      }else{
+        transaction.set(reactionRef,{
+          uid,
+          emoji,
+          createdAt:serverTimestamp()
+        });
+      }
+    });
+
     hideNotice("chatNotice");
+
   }catch(error){
     showNotice(readableError(error),"chatNotice");
   }
@@ -1435,101 +1442,135 @@ function createMoreMenu(messageId,data,actions){
 
 /* 반응 표시 영역 실시간 갱신 */
 function listenToReactions(messageId,summary){
+
+  /* 기존 리스너가 있으면 연결을 유지하고 표시 대상만 교체 */
+  const existing = reactionListeners.get(messageId);
+
+  if(existing){
+    existing.summary = summary;
+    return;
+  }
+
   const reactionCollection = collection(
     db,"messages",messageId,"reactions"
   );
 
-  let renderSequence = 0;
+  const entry = {
+    summary,
+    unsubscribe:null,
+    renderSequence:0
+  };
 
-  const unsubscribe = onSnapshot(reactionCollection,async snapshot=>{
-    if(!summary.isConnected) return;
+  entry.unsubscribe = onSnapshot(
+    reactionCollection,
+    async snapshot=>{
 
-    const thisRender = ++renderSequence;
+      if(!entry.summary) return;
 
-    const reactionData = new Map();
-    let myEmoji = null;
+      const thisRender = ++entry.renderSequence;
 
-    snapshot.forEach(reactionDoc=>{
-      const data = reactionDoc.data();
+      const reactionData = new Map();
+      let myEmoji = null;
 
-      if(!REACTIONS.includes(data.emoji)) return;
+      snapshot.forEach(reactionDoc=>{
+        const data = reactionDoc.data();
 
-      if(!reactionData.has(data.emoji)){
-        reactionData.set(data.emoji,{
-          count:0,
-          uids:[]
-        });
-      }
+        if(!REACTIONS.includes(data.emoji)) return;
 
-      const item = reactionData.get(data.emoji);
+        /* uid 필드가 없는 기존 데이터도 문서 ID로 식별 */
+        const uid = data.uid || reactionDoc.id;
 
-      item.count++;
-      item.uids.push(data.uid);
+        if(!reactionData.has(data.emoji)){
+          reactionData.set(data.emoji,{
+            count:0,
+            uids:[]
+          });
+        }
 
-      if(data.uid === currentUser?.uid){
-        myEmoji = data.emoji;
-      }
-    });
+        const item = reactionData.get(data.emoji);
 
-    const nicknameData = new Map();
+        item.count++;
+        item.uids.push(uid);
 
-    await Promise.all(
-      [...reactionData.entries()].map(async ([emoji,item])=>{
-        const nicknames = await Promise.all(
-          item.uids.map(uid=>getNickname(uid))
-        );
-
-        nicknameData.set(emoji,nicknames);
-      })
-    );
-
-    if(
-      !summary.isConnected ||
-      thisRender !== renderSequence
-    ) return;
-
-    summary.replaceChildren();
-
-    REACTIONS.forEach(emoji=>{
-      const item = reactionData.get(emoji);
-
-      if(!item || item.count === 0) return;
-
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "reaction-chip";
-
-      if(myEmoji === emoji){
-        chip.classList.add("selected");
-      }
-
-      const emojiText = document.createElement("span");
-      emojiText.textContent = emoji;
-
-      const countText = document.createElement("span");
-      countText.className = "reaction-count";
-      countText.textContent = String(item.count);
-
-      chip.append(emojiText,countText);
-
-      const nicknames = nicknameData.get(emoji) || [];
-      const tooltipText = emoji + ": " + nicknames.join(", ");
-
-      chip.dataset.tooltip = tooltipText;
-      chip.setAttribute("aria-label",tooltipText);
-
-      chip.addEventListener("click",()=>{
-        toggleReaction(messageId,emoji);
+        if(uid === currentUser?.uid){
+          myEmoji = data.emoji;
+        }
       });
 
-      summary.append(chip);
-    });
+      const nicknameData = new Map();
 
-  },error=>{
-    console.error("Reaction listener error:",error);
-  });
+      await Promise.all(
+        [...reactionData.entries()].map(async([emoji,item])=>{
+          const nicknames = await Promise.all(
+            item.uids.map(uid=>getNickname(uid))
+          );
 
-  reactionListeners.set(messageId,unsubscribe);
+          nicknameData.set(emoji,nicknames);
+        })
+      );
+
+      /* 오래된 비동기 결과가 최신 결과를 덮어쓰지 않도록 방지 */
+      if(
+        thisRender !== entry.renderSequence ||
+        reactionListeners.get(messageId) !== entry
+      ){
+        return;
+      }
+
+      /* 리스너가 현재 연결된 메시지 표시 영역에 갱신 */
+      const targetSummary = entry.summary;
+
+      if(!targetSummary) return;
+
+      targetSummary.replaceChildren();
+
+      REACTIONS.forEach(emoji=>{
+        const item = reactionData.get(emoji);
+
+        if(!item || item.count === 0) return;
+
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "reaction-chip";
+
+        if(myEmoji === emoji){
+          chip.classList.add("selected");
+        }
+
+        const emojiText = document.createElement("span");
+        emojiText.textContent = emoji;
+
+        const countText = document.createElement("span");
+        countText.className = "reaction-count";
+        countText.textContent = String(item.count);
+
+        chip.append(emojiText,countText);
+
+        const nicknames = nicknameData.get(emoji) || [];
+        const tooltipText = emoji + ": " + nicknames.join(", ");
+
+        chip.dataset.tooltip = tooltipText;
+        chip.setAttribute("aria-label",tooltipText);
+
+        chip.addEventListener("click",()=>{
+          toggleReaction(messageId,emoji);
+        });
+
+        targetSummary.append(chip);
+      });
+
+    },
+    error=>{
+      console.error("Reaction listener error:",error);
+
+      /* 오류가 발생한 리스너는 다음 화면 갱신 때 재연결할 수 있도록 정리 */
+      if(reactionListeners.get(messageId) === entry){
+        reactionListeners.delete(messageId);
+      }
+    }
+  );
+
+  reactionListeners.set(messageId,entry);
 }
 
 /* 메시지 말풍선 생성 */
@@ -1652,8 +1693,6 @@ async function createMessage(messageDoc,animate=true,grouped=false){
 
     /* 버튼을 말풍선 안에 넣어 말풍선 기준으로 위치 지정 */
     bubble.append(actions);
-
-    listenToReactions(messageDoc.id,summary);
   }
 
   row.append(content);
@@ -1663,10 +1702,25 @@ async function createMessage(messageDoc,animate=true,grouped=false){
 }
 
 /* 반응 리스너 정리 */
-function clearReactionListeners(){
-  for(const unsubscribe of reactionListeners.values()){
-    unsubscribe();
+function stopReactionListener(messageId){
+  const listener = reactionListeners.get(messageId);
+
+  if(!listener) return;
+
+  if(listener.unsubscribe){
+    listener.unsubscribe();
   }
+
+  reactionListeners.delete(messageId);
+}
+
+function clearReactionListeners(){
+  for(const listener of reactionListeners.values()){
+    if(listener.unsubscribe){
+      listener.unsubscribe();
+    }
+  }
+
   reactionListeners.clear();
 }
 
@@ -1771,6 +1825,18 @@ function startChat(){
     const shouldForceScroll = forceScrollNextSnapshot;
 
     const docs = snapshot.docs.slice().reverse();
+
+    /* 현재 화면에 존재하지 않는 메시지의 리스너만 정리 */
+    const activeMessageIds = new Set(
+      docs.map(messageDoc=>messageDoc.id)
+    );
+
+    for(const messageId of [...reactionListeners.keys()]){
+      if(!activeMessageIds.has(messageId)){
+        stopReactionListener(messageId);
+      }
+    }
+
     const oldIds = new Set(renderedMessages.keys());
     const nextMap = new Map();
     const fragment = document.createDocumentFragment();
@@ -1778,8 +1844,6 @@ function startChat(){
     let previousMessageData = null;
     let previousMessageDate = null;
     let newIncomingCount = 0;
-
-    clearReactionListeners();
 
     for(const messageDoc of docs){
       const data = messageDoc.data();
@@ -1842,6 +1906,17 @@ function startChat(){
       );
 
       if(thisRender !== renderVersion) return;
+
+      /* 삭제되지 않은 메시지의 반응 리스너 유지 */
+      if(data.deleted === true){
+        stopReactionListener(messageDoc.id);
+      }else{
+        const summary = element.querySelector(".reaction-summary");
+
+        if(summary){
+          listenToReactions(messageDoc.id,summary);
+        }
+      }
 
       nextMap.set(messageDoc.id,element);
       fragment.append(element);
